@@ -757,9 +757,22 @@
             const vaultInput = document.getElementById('vault-code-input');
             if (vaultInput) vaultInput.value = vaultId;
 
-            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+            const userFirebaseConfig = {
+                apiKey: "AIzaSyBSfRmdNSw7m8t3hDoDOONlVArqQLUwv9Q",
+                authDomain: "pokecoleccion-d89e1.firebaseapp.com",
+                projectId: "pokecoleccion-d89e1",
+                storageBucket: "pokecoleccion-d89e1.firebasestorage.app",
+                messagingSenderId: "77913191899",
+                appId: "1:77913191899:web:781556c4c700fbc7e723fe",
+                measurementId: "G-0S1DFVXPVF"
+            };
+
+            const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+                ? JSON.parse(__firebase_config)
+                : userFirebaseConfig;
+
+            if (firebaseConfig) {
                 try {
-                    const firebaseConfig = JSON.parse(__firebase_config);
                     const app = initializeApp(firebaseConfig);
                     auth = getAuth(app);
                     db = getFirestore(app);
