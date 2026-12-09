@@ -43,31 +43,55 @@
     </script>
 
     <style>
-        /* Fondo temático de tipos Pokémon y Pokéballs sutiles */
+        /* Fondo temático Pokémon luminoso y vibrante (Cielo celeste, brillos elementales y Pokéballs) */
         body {
-            background-color: #090d16;
+            background-color: #2d4366;
             background-image: 
-                radial-gradient(circle at 15% 15%, rgba(239, 68, 68, 0.12) 0%, transparent 38%),
-                radial-gradient(circle at 85% 20%, rgba(59, 130, 246, 0.14) 0%, transparent 40%),
-                radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.10) 0%, transparent 45%),
-                url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.03' stroke-width='2'%3E%3Ccircle cx='30' cy='30' r='16'/%3E%3Cline x1='14' y1='30' x2='24' y2='30'/%3E%3Cline x1='36' y1='30' x2='46' y2='30'/%3E%3Ccircle cx='30' cy='30' r='5'/%3E%3Cpath d='M90 75 L96 88 L84 88 Z'/%3E%3Ccircle cx='90' cy='92' r='8'/%3E%3Cpath d='M25 90 Q30 78 35 90 T25 90'/%3E%3Cpolygon points='90,18 93,26 101,26 95,31 97,39 90,34 83,39 85,31 79,26 87,26'/%3E%3C/g%3E%3C/svg%3E");
+                radial-gradient(circle at 12% 14%, rgba(255, 115, 115, 0.36) 0%, transparent 45%),
+                radial-gradient(circle at 88% 16%, rgba(56, 189, 248, 0.42) 0%, transparent 48%),
+                radial-gradient(circle at 50% 82%, rgba(253, 224, 71, 0.34) 0%, transparent 52%),
+                radial-gradient(circle at 20% 75%, rgba(74, 222, 128, 0.24) 0%, transparent 45%),
+                linear-gradient(145deg, #273c5e 0%, #37537d 50%, #2a4063 100%),
+                url("data:image/svg+xml,%3Csvg width='140' height='140' viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.14' stroke-width='2.2'%3E%3Ccircle cx='35' cy='35' r='18'/%3E%3Cline x1='17' y1='35' x2='29' y2='35'/%3E%3Cline x1='41' y1='35' x2='53' y2='35'/%3E%3Ccircle cx='35' cy='35' r='6'/%3E%3Cpath d='M105 85 L112 100 L98 100 Z'/%3E%3Ccircle cx='105' cy='105' r='9'/%3E%3Cpath d='M30 105 Q35 90 40 105 T30 105'/%3E%3Cpolygon points='105,22 108,31 117,31 110,36 112,45 105,40 98,45 100,36 93,31 102,31'/%3E%3C/g%3E%3C/svg%3E");
             background-attachment: fixed;
-            color: #f8fafc;
+            color: #ffffff;
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* Efecto cristal premium */
+        /* Efecto cristal luminoso con mayor claridad */
         .glass-panel {
-            background: rgba(21, 31, 50, 0.75);
+            background: rgba(34, 51, 79, 0.86);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 8px 32px rgba(15, 23, 42, 0.25);
         }
 
         .glass-card {
-            background: linear-gradient(145deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.92) 100%);
+            background: linear-gradient(145deg, rgba(53, 76, 112, 0.90) 0%, rgba(36, 54, 82, 0.94) 100%);
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.20);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(253, 224, 71, 0.6);
+            box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.45), 0 0 18px rgba(253, 224, 71, 0.22);
+        }
+
+        /* Efecto cristal luminoso */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(51, 65, 85, 0.90) 0%, rgba(30, 41, 59, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
         }
 
@@ -177,48 +201,48 @@
                     </div>
                 </button>
 
-                <!-- Opciones del Menú Desplegable -->
-                <div id="view-dropdown-menu" class="hidden dropdown-animate absolute left-0 right-0 mt-2 rounded-2xl bg-slate-900/98 backdrop-blur-xl border border-slate-700/90 shadow-2xl p-1.5 z-50">
+                <!-- Opciones del Menú Desplegable (Fondo 100% opaco para máxima legibilidad) -->
+                <div id="view-dropdown-menu" class="hidden dropdown-animate absolute left-0 right-0 mt-2 rounded-2xl bg-[#0f172a] border-2 border-slate-600 shadow-[0_20px_50px_rgba(0,0,0,0.85)] p-2 z-50">
                     <!-- Opción 1: Todas las cartas -->
-                    <button type="button" onclick="switchView('todas')" id="menu-opt-todas" class="w-full p-2.5 rounded-xl flex items-center justify-between gap-2 bg-slate-800/90 text-white transition-colors">
+                    <button type="button" onclick="switchView('todas')" id="menu-opt-todas" class="w-full p-2.5 rounded-xl flex items-center justify-between gap-2 bg-slate-800 text-white transition-colors">
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center text-sm">
                                 <i class="fa-solid fa-layer-group"></i>
                             </span>
                             <div class="text-left">
                                 <div class="text-sm font-bold text-white">Todas las cartas</div>
-                                <div class="text-[11px] text-slate-400">Colección completa y valor total</div>
+                                <div class="text-[11px] text-slate-300">Colección completa y valor total</div>
                             </div>
                         </div>
-                        <span id="menu-count-todas" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-950 text-slate-200">0</span>
+                        <span id="menu-count-todas" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-950 text-slate-200 border border-slate-700">0</span>
                     </button>
 
                     <!-- Opción 2: Apertura (Sobres) -->
-                    <button type="button" onclick="switchView('apertura')" id="menu-opt-apertura" class="w-full mt-1 p-2.5 rounded-xl flex items-center justify-between gap-2 text-slate-300 hover:bg-slate-800/60 transition-colors">
+                    <button type="button" onclick="switchView('apertura')" id="menu-opt-apertura" class="w-full mt-1.5 p-2.5 rounded-xl flex items-center justify-between gap-2 bg-[#162033] text-slate-200 hover:bg-slate-800 transition-colors">
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm">
                                 <i class="fa-solid fa-wand-magic-sparkles"></i>
                             </span>
                             <div class="text-left">
                                 <div class="text-sm font-bold text-white">Apertura (Sobres)</div>
-                                <div class="text-[11px] text-slate-400">Solo valor de mercado ganado</div>
+                                <div class="text-[11px] text-slate-300">Solo valor de mercado ganado</div>
                             </div>
                         </div>
-                        <span id="menu-count-apertura" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-950 text-amber-400">0</span>
+                        <span id="menu-count-apertura" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-950 text-amber-400 border border-slate-700">0</span>
                     </button>
 
                     <!-- Opción 3: Compradas -->
-                    <button type="button" onclick="switchView('compradas')" id="menu-opt-compradas" class="w-full mt-1 p-2.5 rounded-xl flex items-center justify-between gap-2 text-slate-300 hover:bg-slate-800/60 transition-colors">
+                    <button type="button" onclick="switchView('compradas')" id="menu-opt-compradas" class="w-full mt-1.5 p-2.5 rounded-xl flex items-center justify-between gap-2 bg-[#162033] text-slate-200 hover:bg-slate-800 transition-colors">
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-sm">
                                 <i class="fa-solid fa-bag-shopping"></i>
                             </span>
                             <div class="text-left">
                                 <div class="text-sm font-bold text-white">Compradas</div>
-                                <div class="text-[11px] text-slate-400">Invertido, mercado y beneficio</div>
+                                <div class="text-[11px] text-slate-300">Invertido, mercado y beneficio</div>
                             </div>
                         </div>
-                        <span id="menu-count-compradas" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-950 text-blue-400">0</span>
+                        <span id="menu-count-compradas" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-950 text-blue-400 border border-slate-700">0</span>
                     </button>
                 </div>
             </div>
@@ -874,14 +898,14 @@
             ['todas', 'apertura', 'compradas'].forEach(v => {
                 const btn = document.getElementById(`menu-opt-${v}`);
                 if (btn) {
-                    btn.classList.remove('bg-slate-800/90', 'text-white');
-                    btn.classList.add('text-slate-300');
+                    btn.classList.remove('bg-slate-800', 'text-white', 'ring-1', 'ring-amber-400/50');
+                    btn.classList.add('bg-[#162033]', 'text-slate-200');
                 }
             });
             const activeBtn = document.getElementById(`menu-opt-${view}`);
             if (activeBtn) {
-                activeBtn.classList.add('bg-slate-800/90', 'text-white');
-                activeBtn.classList.remove('text-slate-300');
+                activeBtn.classList.add('bg-slate-800', 'text-white', 'ring-1', 'ring-amber-400/50');
+                activeBtn.classList.remove('bg-[#162033]', 'text-slate-200');
             }
 
             if (view === 'todas') {
