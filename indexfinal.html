@@ -501,8 +501,22 @@
                                     <input type="text" id="card-number" placeholder="199/165" oninput="updateLiveCardmarketLink()" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-medium text-amber-300 mb-1">Cantidad</label>
-                                    <input type="number" id="card-quantity" min="1" max="999" value="1" required class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-amber-500/50 text-sm font-bold text-amber-300 text-center focus:outline-none focus:border-amber-400">
+                                    <label for="card-quantity" class="block text-xs font-bold text-amber-300 mb-1">Cantidad</label>
+                                    <select id="card-quantity" class="w-full px-2 py-2 rounded-xl bg-slate-950 border border-amber-500/60 text-sm font-bold text-amber-300 focus:outline-none focus:border-amber-400">
+                                        <option value="1">1 (x1)</option>
+                                        <option value="2">2 (x2)</option>
+                                        <option value="3">3 (x3)</option>
+                                        <option value="4">4 (x4)</option>
+                                        <option value="5">5 (x5)</option>
+                                        <option value="6">6 (x6)</option>
+                                        <option value="7">7 (x7)</option>
+                                        <option value="8">8 (x8)</option>
+                                        <option value="9">9 (x9)</option>
+                                        <option value="10">10 (x10)</option>
+                                        <option value="12">12 (x12)</option>
+                                        <option value="15">15 (x15)</option>
+                                        <option value="20">20 (x20)</option>
+                                    </select>
                                 </div>
                             </div>
                         </div>
@@ -1133,9 +1147,13 @@
                     ? `<span class="px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/25 text-blue-200 border border-blue-500/35 backdrop-blur-md"><i class="fa-solid fa-bag-shopping mr-0.5 sm:mr-1"></i>Comprada</span>`
                     : `<span class="px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/25 text-amber-200 border border-amber-500/35 backdrop-blur-md"><i class="fa-solid fa-wand-magic-sparkles mr-0.5 sm:mr-1"></i>Apertura</span>`;
 
-                const qtyBadgeHtml = qty > 1
-                    ? `<span class="px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-extrabold bg-slate-950/90 text-amber-300 border border-amber-400/60 shadow-md backdrop-blur-md">x${qty}</span>`
-                    : '';
+                const qtyControlHtml = `
+                    <div class="inline-flex items-center rounded-md bg-slate-950/90 border border-amber-400/50 shadow-md backdrop-blur-md overflow-hidden">
+                        <button type="button" onclick="changeCardQuantity('${card.id}', -1)" title="Quitar 1 copia" class="px-1.5 py-0.5 text-[10px] sm:text-xs font-extrabold text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">-</button>
+                        <span class="px-1.5 py-0.5 text-[10px] sm:text-xs font-extrabold text-amber-300">x${qty}</span>
+                        <button type="button" onclick="changeCardQuantity('${card.id}', 1)" title="Añadir 1 copia" class="px-1.5 py-0.5 text-[10px] sm:text-xs font-extrabold text-slate-300 hover:bg-slate-800 hover:text-amber-300 transition-colors">+</button>
+                    </div>
+                `;
 
                 const pricingHtml = isComprada
                     ? `
@@ -1173,10 +1191,10 @@
                             <div class="card-img-wrapper aspect-[2.5/3.5] w-full rounded-xl sm:rounded-2xl bg-slate-950 border border-slate-800/90 mb-2 sm:mb-3 relative group">
                                 <img src="${imgSrc}" onerror="this.src='https://placehold.co/300x420/1e293b/94a3b8?text=Carta+Pokemon'" alt="${escapeHtml(card.name)}" class="w-full h-full object-contain p-1">
                                 
-                                <!-- Etiqueta Apertura / Comprada y Cantidad -->
+                                <!-- Etiqueta Apertura / Comprada y Control Rápido de Cantidad -->
                                 <div class="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 flex items-center gap-1 flex-wrap">
                                     ${badgeHtml}
-                                    ${qtyBadgeHtml}
+                                    ${qtyControlHtml}
                                 </div>
 
                                 <!-- Botones Editar / Eliminar -->
@@ -1268,12 +1286,21 @@
             const card = cards.find(c => c.id === id);
             if (!card) return;
 
+            const qtyVal = Math.max(1, parseInt(card.quantity, 10) || 1);
+            const qtySelect = document.getElementById('card-quantity');
+            if (!Array.from(qtySelect.options).some(opt => Number(opt.value) === qtyVal)) {
+                const customOpt = document.createElement('option');
+                customOpt.value = qtyVal;
+                customOpt.textContent = `${qtyVal} (x${qtyVal})`;
+                qtySelect.appendChild(customOpt);
+            }
+
             document.getElementById('edit-card-id').value = card.id;
             document.getElementById('modal-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-amber-400"></i><span>Editar Carta</span>';
             document.getElementById('card-name').value = card.name || '';
             document.getElementById('card-set').value = card.set || '';
             document.getElementById('card-number').value = card.number || '';
-            document.getElementById('card-quantity').value = Math.max(1, parseInt(card.quantity, 10) || 1);
+            qtySelect.value = String(qtyVal);
             document.getElementById('card-image-url').value = card.imageUrl || '';
             document.getElementById('preview-img').src = card.imageUrl || 'https://placehold.co/250x350/1e293b/94a3b8?text=Carta';
             document.getElementById('card-cm-url').value = card.cmUrl || '';
@@ -1358,6 +1385,32 @@
             }
 
             closeCardModal();
+        };
+
+        // 8B. CAMBIO RÁPIDO DE CANTIDAD (- / +) DIRECTO EN LA CARTA
+        window.changeCardQuantity = async (id, delta) => {
+            const card = cards.find(c => c.id === id);
+            if (!card) return;
+            const currentQty = Math.max(1, parseInt(card.quantity, 10) || 1);
+            const newQty = Math.max(1, currentQty + delta);
+            if (newQty === currentQty) return;
+
+            const safeVault = vaultId.replace(/[^a-zA-Z0-9_-]/g, '_') || 'default';
+            if (useCloudSync && db && currentUser) {
+                try {
+                    const cardsCol = collection(db, 'artifacts', appId, 'public', 'data', `vault_${safeVault}`);
+                    await updateDoc(doc(cardsCol, id), { quantity: newQty, updatedAt: Date.now() });
+                } catch (err) {
+                    console.error("Error actualizando cantidad:", err);
+                    showToast('Error al actualizar cantidad en la nube', 'error');
+                }
+            } else {
+                card.quantity = newQty;
+                card.updatedAt = Date.now();
+                saveToLocalStorage();
+                updateAllStatsAndCounts();
+                renderCards();
+            }
         };
 
         // 9. ELIMINAR CARTA
