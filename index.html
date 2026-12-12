@@ -19,7 +19,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome para iconos -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Fuente Inter & Plus Jakarta Sans -->
+    <!-- Fuente Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script>
@@ -75,7 +75,7 @@
             }
         }
 
-        /* Fondo temático Pokémon luminoso y vibrante (Cielo celeste, brillos elementales y Pokéballs) */
+        /* Fondo temático Pokémon luminoso y vibrante */
         body {
             background-color: #2d4366;
             background-image: 
@@ -212,7 +212,7 @@
                     </div>
                 </button>
 
-                <!-- Opciones del Menú Desplegable (Fondo 100% opaco para máxima legibilidad) -->
+                <!-- Opciones del Menú Desplegable -->
                 <div id="view-dropdown-menu" class="hidden dropdown-animate absolute left-0 right-0 mt-2 rounded-2xl bg-[#0f172a] border-2 border-slate-600 shadow-[0_20px_50px_rgba(0,0,0,0.85)] p-2 z-50">
                     <!-- Opción 1: Todas las cartas -->
                     <button type="button" onclick="switchView('todas')" id="menu-opt-todas" class="w-full p-2.5 rounded-xl flex items-center justify-between gap-2 bg-slate-800 text-white transition-colors">
@@ -258,8 +258,13 @@
                 </div>
             </div>
 
-            <!-- Acciones Derecha: Instalar PWA, Sincronización y Añadir -->
-            <div class="flex items-center gap-1 sm:gap-2.5 shrink-0">
+            <!-- Acciones Derecha: Actualizar Precios, Instalar PWA, Sincronización y Añadir -->
+            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                <button onclick="openBulkPriceModal()" title="Actualizar precios de mercado automáticamente (Cardmarket)" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 hover:text-emerald-200 border border-emerald-500/40 transition-colors text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span class="hidden lg:inline">Precios</span>
+                </button>
+
                 <button onclick="openPwaModal()" title="Instalar App con icono en Móvil o PC" class="p-2 sm:p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-amber-400 border border-slate-700/70 transition-colors text-xs sm:text-sm">
                     <i class="fa-solid fa-mobile-screen-button"></i>
                 </button>
@@ -294,13 +299,22 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <!-- Desplegable dinámico de Expansiones (solo muestra las que tienes y su cantidad) -->
-                    <div class="relative flex-1 sm:flex-initial sm:w-52">
+                    <!-- Desplegable dinámico de Expansiones -->
+                    <div class="relative flex-1 sm:flex-initial sm:w-48">
                         <i class="fa-solid fa-layer-group absolute left-3 top-1/2 -translate-y-1/2 text-amber-400 text-xs pointer-events-none"></i>
                         <select id="expansion-filter" onchange="renderCards()" title="Filtrar por expansión" class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs sm:text-sm font-medium text-slate-200 focus:outline-none focus:border-amber-500 truncate">
                             <option value="all">Todas las expansiones (0)</option>
                         </select>
                     </div>
+
+                    <!-- Filtro por Idioma -->
+                    <select id="language-filter" onchange="renderCards()" title="Filtrar por idioma" class="px-2.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-200 focus:outline-none focus:border-amber-500 shrink-0">
+                        <option value="all">🌐 Idioma</option>
+                        <option value="ESP">🇪🇸 ESP</option>
+                        <option value="ENG">🇬🇧 ENG</option>
+                        <option value="JPN">🇯🇵 JPN</option>
+                        <option value="CHN">🇨🇳 CHN</option>
+                    </select>
 
                     <select id="sort-select" onchange="renderCards()" class="px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-amber-500 shrink-0">
                         <option value="newest">Recientes</option>
@@ -328,14 +342,20 @@
                     </div>
                 </div>
 
-                <button onclick="openAddModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-400 hover:to-rose-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-red-600/20 flex items-center justify-center gap-2 shrink-0 transition-all active:scale-95">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>Añadir Carta</span>
-                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="openBulkPriceModal()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all active:scale-95">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>Actualizar Precios</span>
+                    </button>
+                    <button onclick="openAddModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-400 hover:to-rose-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-red-600/20 flex items-center justify-center gap-2 transition-all active:scale-95">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Añadir Carta</span>
+                    </button>
+                </div>
             </div>
         </section>
 
-        <!-- 2. PANEL VISTA "APERTURA (SOBRES)": Únicamente Valor Total de Mercado de Sobres (Sin Total Invertido) -->
+        <!-- 2. PANEL VISTA "APERTURA (SOBRES)": Únicamente Valor Total de Mercado de Sobres -->
         <section id="stats-view-apertura" class="hidden mb-6">
             <div class="glass-panel rounded-3xl p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-amber-500/25 relative overflow-hidden">
                 <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-amber-500/15 blur-2xl pointer-events-none"></div>
@@ -427,7 +447,7 @@
     </main>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 1: AÑADIR O EDITAR CARTA (CON CAMPO URL DIRECTA CARDMARKET)     -->
+    <!-- MODAL 1: AÑADIR O EDITAR CARTA (CON AUTOPRECIO Y BLOQUEO MANUAL)      -->
     <!-- ===================================================================== -->
     <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
         <div class="glass-panel bg-slate-900/95 border border-slate-700/80 rounded-3xl w-full max-w-lg p-5 sm:p-6 shadow-2xl my-auto relative">
@@ -444,6 +464,7 @@
 
             <form id="card-form" onsubmit="handleSaveCard(event)" class="mt-4 space-y-3.5">
                 <input type="hidden" id="edit-card-id">
+                <input type="hidden" id="card-api-id">
 
                 <!-- Selector de Modo (Apertura vs Comprada) -->
                 <div>
@@ -461,7 +482,7 @@
                 <!-- Buscador Rápido API Pokémon TCG para Foto y Datos Oficiales -->
                 <div class="bg-slate-950/70 p-3 rounded-2xl border border-slate-800/90">
                     <label class="block text-xs font-semibold text-amber-400 mb-1.5">
-                        <i class="fa-solid fa-wand-sparkles mr-1"></i> Autocompletar foto oficial (Pokémon TCG)
+                        <i class="fa-solid fa-wand-sparkles mr-1"></i> Autocompletar foto y precio (Pokémon TCG)
                     </label>
                     <div class="flex gap-2">
                         <input type="text" id="api-search-query" placeholder="Ej: Charizard ex, Umbreon VMAX, Pikachu..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
@@ -488,6 +509,18 @@
                         <div>
                             <label class="block text-xs font-medium text-slate-300 mb-1">Nombre de la Carta *</label>
                             <input type="text" id="card-name" required placeholder="Ej: Charizard ex SIR" oninput="updateLiveCardmarketLink()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
+                        </div>
+
+                        <!-- Selector de Idioma de la Carta -->
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Idioma de la Carta</label>
+                            <div class="grid grid-cols-4 gap-1.5" id="language-selector-group">
+                                <button type="button" data-lang="ESP" onclick="setFormLanguage('ESP')" class="lang-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-amber-400 bg-amber-500/20 text-amber-300 transition-all">🇪🇸 ESP</button>
+                                <button type="button" data-lang="ENG" onclick="setFormLanguage('ENG')" class="lang-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition-all">🇬🇧 ENG</button>
+                                <button type="button" data-lang="JPN" onclick="setFormLanguage('JPN')" class="lang-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition-all">🇯🇵 JPN</button>
+                                <button type="button" data-lang="CHN" onclick="setFormLanguage('CHN')" class="lang-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition-all">🇨🇳 CHN</button>
+                            </div>
+                            <input type="hidden" id="card-language" value="ESP">
                         </div>
 
                         <div class="grid grid-cols-2 gap-2">
@@ -555,14 +588,28 @@
                         <input type="number" step="0.01" min="0" id="card-purchase-price" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-purple-500/50 text-sm font-bold text-white focus:outline-none focus:border-purple-400">
                     </div>
 
-                    <!-- Campo Valor de Mercado (SIEMPRE VISIBLE) -->
+                    <!-- Campo Valor de Mercado (SIEMPRE VISIBLE + BOTÓN AUTO-PRECIO) -->
                     <div id="market-price-group" class="sm:col-span-2">
-                        <label class="block text-xs font-semibold text-emerald-300 mb-1">
-                            <i class="fa-solid fa-chart-line mr-1"></i> Valor Mercado por unidad (€) *
-                        </label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-emerald-300">
+                                <i class="fa-solid fa-chart-line mr-1"></i> Valor Mercado por unidad (€) *
+                            </label>
+                            <button type="button" onclick="fetchSingleCardPrice()" id="fetch-single-price-btn" class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-semibold flex items-center gap-1 transition-colors">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Consultar Cardmarket
+                            </button>
+                        </div>
                         <input type="number" step="0.01" min="0" id="card-market-price" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-emerald-500/50 text-sm font-bold text-white focus:outline-none focus:border-emerald-400">
                     </div>
                 </div>
+
+                <!-- Bloqueo de precio manual (Ideal para cartas JPN / CHN / ESP personalizadas) -->
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer hover:border-slate-700 transition-colors">
+                    <input type="checkbox" id="card-price-locked" class="mt-0.5 rounded border-slate-600 bg-slate-900 text-amber-500 focus:ring-amber-500">
+                    <div class="text-xs">
+                        <span class="font-semibold text-slate-200 block">Fijar precio manual (no sobrescribir al actualizar)</span>
+                        <span class="text-[11px] text-slate-400">Actívalo en cartas Japonesas, Chinas o ediciones específicas en Español para conservar tu precio exacto.</span>
+                    </div>
+                </label>
 
                 <!-- Botones Guardar / Cancelar -->
                 <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-800">
@@ -574,6 +621,62 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1B: ACTUALIZACIÓN MASIVA DE PRECIOS DE MERCADO                  -->
+    <!-- ===================================================================== -->
+    <div id="bulk-price-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-panel bg-slate-900/95 border border-slate-700/80 rounded-3xl w-full max-w-md p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-rotate text-emerald-400"></i> Actualizar Precios de Mercado
+                </h3>
+                <button onclick="closeBulkPriceModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="mt-4 space-y-4 text-sm text-slate-300">
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Consulta automáticamente la <strong>tendencia de precio actual de Cardmarket</strong> (vía base de datos Pokémon TCG) y actualiza el valor de tus cartas.
+                </p>
+
+                <div class="p-3 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1.5 text-xs">
+                    <div class="flex items-center gap-2 text-amber-300 font-semibold">
+                        <i class="fa-solid fa-shield-halved"></i> Protección Multi-idioma (JPN / CHN / ESP)
+                    </div>
+                    <p class="text-slate-400 text-[11px] leading-relaxed">
+                        Las cartas marcadas con <strong>"Fijar precio manual"</strong> o las cartas Japonesas/Chinas que no existan en el catálogo occidental <strong>se omitirán automáticamente</strong> sin borrar su precio actual.
+                    </p>
+                </div>
+
+                <!-- Barra de progreso durante actualización -->
+                <div id="bulk-progress-box" class="hidden space-y-2">
+                    <div class="flex justify-between text-xs font-semibold">
+                        <span id="bulk-progress-label" class="text-emerald-300">Analizando cartas...</span>
+                        <span id="bulk-progress-pct" class="text-slate-300">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                        <div id="bulk-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-200" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Resumen final -->
+                <div id="bulk-result-box" class="hidden p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-xs space-y-1">
+                    <div class="font-bold text-emerald-300" id="bulk-result-title">¡Actualización completada!</div>
+                    <p class="text-slate-200" id="bulk-result-desc"></p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeBulkPriceModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">
+                        Cerrar
+                    </button>
+                    <button type="button" onclick="runBulkPriceUpdate()" id="start-bulk-price-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/20 flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate"></i> Actualizar Colección Ahora
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -683,7 +786,7 @@
         </div>
     </div>
 
-    <!-- MODAL DE CONFIRMACIÓN ELIMINAR (Sin usar confirm() nativo) -->
+    <!-- MODAL DE CONFIRMACIÓN ELIMINAR -->
     <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
         <div class="glass-panel bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl text-center">
             <div class="w-12 h-12 rounded-full bg-red-500/20 text-red-400 mx-auto flex items-center justify-center text-xl mb-3">
@@ -707,14 +810,14 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- SCRIPT PRINCIPAL: PWA MANIFEST, FIREBASE SYNC & LÓGICA DE COLECCIÓN   -->
+    <!-- SCRIPT PRINCIPAL: PWA MANIFEST, FIREBASE SYNC & PRECIOS CARDMARKET    -->
     <!-- ===================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // 1. GENERACIÓN DINÁMICA DE MANIFEST PWA (Para instalar con icono en móvil y PC)
+        // 1. GENERACIÓN DINÁMICA DE MANIFEST PWA
         const manifestObj = {
             name: "PokeColección - Gestor de Cartas Pokémon",
             short_name: "PokeColección",
@@ -748,7 +851,6 @@
             console.warn("No se pudo registrar el manifiesto dinámico:", e);
         }
 
-        // Capturar evento de instalación PWA nativa si el navegador lo soporta
         let deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
@@ -781,9 +883,17 @@
         let unsubscribeSnapshot = null;
 
         let cards = [];
-        let currentView = 'todas'; // 'todas' | 'apertura' | 'compradas'
-        let currentFormMode = 'apertura'; // 'apertura' | 'compradas'
+        let currentView = 'todas';
+        let currentFormMode = 'apertura';
+        let currentFormLanguage = 'ESP';
         let cardToDeleteId = null;
+
+        const LANGUAGE_META = {
+            ESP: { flag: '🇪🇸', label: 'ESP', badgeClass: 'bg-red-500/25 text-red-200 border-red-400/40', cmLangId: 4 },
+            ENG: { flag: '🇬🇧', label: 'ENG', badgeClass: 'bg-indigo-500/25 text-indigo-200 border-indigo-400/40', cmLangId: 1 },
+            JPN: { flag: '🇯🇵', label: 'JPN', badgeClass: 'bg-rose-500/25 text-rose-200 border-rose-400/40', cmLangId: 7 },
+            CHN: { flag: '🇨🇳', label: 'CHN', badgeClass: 'bg-amber-500/25 text-amber-200 border-amber-400/40', cmLangId: 10 }
+        };
 
         function setCloudStatusUI(state, title, desc) {
             const dot = document.getElementById('cloud-status-dot');
@@ -793,34 +903,22 @@
             if (!dot || !box || !titleEl || !descEl) return;
 
             if (state === 'connected') {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 absolute top-1.5 right-1.5 border border-slate-900';
-                box.className = 'p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/35';
+                dot.className = 'w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400 absolute top-1 right-1 sm:top-1.5 sm:right-1.5 border border-slate-900';
+                box.className = 'p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30';
                 titleEl.className = 'flex items-center gap-2 text-emerald-300 font-bold text-xs uppercase tracking-wider mb-1';
-                titleEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${title}`;
+                titleEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${escapeHtml(title)}`;
             } else {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 absolute top-1.5 right-1.5 border border-slate-900';
-                box.className = 'p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/35';
-                titleEl.className = 'flex items-center gap-2 text-rose-300 font-bold text-xs uppercase tracking-wider mb-1';
-                titleEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${title}`;
+                dot.className = 'w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-400 absolute top-1 right-1 sm:top-1.5 sm:right-1.5 border border-slate-900';
+                box.className = 'p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30';
+                titleEl.className = 'flex items-center gap-2 text-amber-300 font-bold text-xs uppercase tracking-wider mb-1';
+                titleEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(title)}`;
             }
             descEl.textContent = desc;
         }
 
-        // 3. INICIALIZACIÓN DE FIREBASE CON RESPALDO LOCALSTORAGE
+        // 3. INICIALIZACIÓN DE FIREBASE O ALMACENAMIENTO LOCAL
         async function initStorage() {
-            const vaultInput = document.getElementById('vault-code-input');
-            if (vaultInput) vaultInput.value = vaultId;
-
-            const userFirebaseConfig = {
-                apiKey: "AIzaSyBSfRmdNSw7m8t3hDoDOONlVArqQLUwv9Q",
-                authDomain: "pokecoleccion-d89e1.firebaseapp.com",
-                projectId: "pokecoleccion-d89e1",
-                storageBucket: "pokecoleccion-d89e1.firebasestorage.app",
-                messagingSenderId: "77913191899",
-                appId: "1:77913191899:web:781556c4c700fbc7e723fe",
-                measurementId: "G-0S1DFVXPVF"
-            };
-
+            const userFirebaseConfig = null;
             const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
                 ? JSON.parse(__firebase_config)
                 : userFirebaseConfig;
@@ -920,10 +1018,36 @@
             return `https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=${encodeURIComponent(query)}`;
         }
 
+        function buildAsianMarketUrl(card) {
+            const lang = card.language || 'ESP';
+            const cleanQuery = [cleanCardNameForApi(card.name), card.number].filter(Boolean).join(' ').trim();
+            if (lang === 'JPN') {
+                return {
+                    label: 'PriceCharting',
+                    url: `https://www.pricecharting.com/search-products?q=${encodeURIComponent('Pokemon Japanese ' + cleanQuery)}&type=prices`
+                };
+            }
+            if (lang === 'CHN') {
+                return {
+                    label: 'PokeInvest CHN',
+                    url: `https://pokeinvest.io/chinese`
+                };
+            }
+            return null;
+        }
+
+        function formatUpdatedDate(ts) {
+            if (!ts) return '';
+            const d = new Date(ts);
+            const now = new Date();
+            if (d.toDateString() === now.toDateString()) return 'Act. hoy';
+            return `Act. ${d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })}`;
+        }
+
         window.updateLiveCardmarketLink = () => {
-            const name = document.getElementById('card-name').value.trim();
-            const set = document.getElementById('card-set').value.trim();
-            const number = document.getElementById('card-number').value.trim();
+            const name = document.getElementById('card-name')?.value.trim() || '';
+            const set = document.getElementById('card-set')?.value.trim() || '';
+            const number = document.getElementById('card-number')?.value.trim() || '';
             const linkEl = document.getElementById('live-cm-link');
             if (!linkEl) return;
             const query = [name, set, number].filter(Boolean).join(' ').trim();
@@ -932,21 +1056,21 @@
                 : 'https://www.cardmarket.com/es/Pokemon';
         };
 
-        // 5. NAVEGACIÓN ENTRE VISTAS (DESPLEGABLE: TODAS / APERTURA / COMPRADAS)
+        // 5. MENÚ DESPLEGABLE CENTRAL Y CAMBIO DE VISTA
         window.toggleViewDropdown = () => {
             const menu = document.getElementById('view-dropdown-menu');
             const chevron = document.getElementById('dropdown-chevron');
+            if (!menu) return;
             const isHidden = menu.classList.contains('hidden');
             if (isHidden) {
                 menu.classList.remove('hidden');
-                chevron.classList.add('rotate-180');
+                chevron?.classList.add('rotate-180');
             } else {
                 menu.classList.add('hidden');
-                chevron.classList.remove('rotate-180');
+                chevron?.classList.remove('rotate-180');
             }
         };
 
-        // Cerrar desplegable al hacer clic fuera
         document.addEventListener('click', (e) => {
             const wrapper = document.getElementById('view-dropdown-wrapper');
             const menu = document.getElementById('view-dropdown-menu');
@@ -962,7 +1086,6 @@
             document.getElementById('view-dropdown-menu')?.classList.add('hidden');
             document.getElementById('dropdown-chevron')?.classList.remove('rotate-180');
 
-            // Ocultar todos los paneles de estadísticas y mostrar el activo
             document.getElementById('stats-view-todas').classList.add('hidden');
             document.getElementById('stats-view-apertura').classList.add('hidden');
             document.getElementById('stats-view-compradas').classList.add('hidden');
@@ -975,7 +1098,6 @@
             const sectionTitle = document.getElementById('section-title');
             const sectionSubtitle = document.getElementById('section-subtitle');
 
-            // Reset estilos opciones menú
             ['todas', 'apertura', 'compradas'].forEach(v => {
                 const btn = document.getElementById(`menu-opt-${v}`);
                 if (btn) {
@@ -1031,7 +1153,6 @@
             const totalUnitsApertura = aperturaCards.reduce((acc, c) => acc + getQty(c), 0);
             const totalUnitsCompradas = compradasCards.reduce((acc, c) => acc + getQty(c), 0);
 
-            // Contadores en el desplegable
             document.getElementById('menu-count-todas').textContent = totalUnitsAll;
             document.getElementById('menu-count-apertura').textContent = totalUnitsApertura;
             document.getElementById('menu-count-compradas').textContent = totalUnitsCompradas;
@@ -1041,17 +1162,14 @@
             else if (currentView === 'apertura') currentBadge.textContent = totalUnitsApertura;
             else currentBadge.textContent = totalUnitsCompradas;
 
-            // Totales Vista "Todas" (multiplicados por la cantidad de cada carta)
             const totalMarketAll = cards.reduce((acc, c) => acc + ((parseFloat(c.marketPrice) || 0) * getQty(c)), 0);
             document.getElementById('todas-total-market').textContent = formatEuro(totalMarketAll);
             document.getElementById('todas-total-count').textContent = `${totalUnitsAll} ${totalUnitsAll === 1 ? 'carta registrada' : 'cartas registradas'}`;
 
-            // Totales Vista "Apertura" (Solo mercado multiplicado por cantidad)
             const totalMarketApertura = aperturaCards.reduce((acc, c) => acc + ((parseFloat(c.marketPrice) || 0) * getQty(c)), 0);
             document.getElementById('apertura-total-market').textContent = formatEuro(totalMarketApertura);
             document.getElementById('apertura-total-count').textContent = `${totalUnitsApertura} ${totalUnitsApertura === 1 ? 'carta de sobre' : 'cartas de sobres'}`;
 
-            // Totales Vista "Compradas" (Invertido, Mercado, Beneficio multiplicados por cantidad)
             const totalInvested = compradasCards.reduce((acc, c) => acc + ((parseFloat(c.purchasePrice) || 0) * getQty(c)), 0);
             const totalMarketCompradas = compradasCards.reduce((acc, c) => acc + ((parseFloat(c.marketPrice) || 0) * getQty(c)), 0);
             const totalProfit = totalMarketCompradas - totalInvested;
@@ -1084,7 +1202,6 @@
             const datalist = document.getElementById('existing-expansions-list');
             const getQty = (c) => Math.max(1, parseInt(c.quantity, 10) || 1);
 
-            // Autocompletado en el formulario con todas las expansiones únicas de la colección
             if (datalist) {
                 const allSets = [...new Set(cards.map(c => (c.set || '').trim()).filter(Boolean))]
                     .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
@@ -1094,7 +1211,6 @@
             if (!select) return;
             const previousVal = select.value;
 
-            // Cartas correspondientes a la vista actual (Todas / Apertura / Compradas)
             const viewCards = cards.filter(c => {
                 if (currentView === 'apertura') return c.mode === 'apertura';
                 if (currentView === 'compradas') return c.mode === 'compradas';
@@ -1128,7 +1244,6 @@
 
             select.innerHTML = optionsHtml;
 
-            // Mantener seleccionada la expansión si sigue existiendo en esta vista
             const stillExists = Array.from(select.options).some(opt => opt.value === previousVal);
             select.value = stillExists ? previousVal : 'all';
         }
@@ -1139,13 +1254,16 @@
             const emptyState = document.getElementById('empty-state');
             const searchQuery = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
             const selectedExpansion = document.getElementById('expansion-filter')?.value || 'all';
+            const selectedLanguage = document.getElementById('language-filter')?.value || 'all';
             const sortBy = document.getElementById('sort-select')?.value || 'newest';
             const getQty = (c) => Math.max(1, parseInt(c.quantity, 10) || 1);
 
-            // Filtrar según vista, expansión y búsqueda
             let filtered = cards.filter(c => {
                 if (currentView === 'apertura' && c.mode !== 'apertura') return false;
                 if (currentView === 'compradas' && c.mode !== 'compradas') return false;
+
+                const cardLang = c.language || 'ESP';
+                if (selectedLanguage !== 'all' && cardLang !== selectedLanguage) return false;
 
                 const cardSet = (c.set || '').trim();
                 if (selectedExpansion === '__none__') {
@@ -1155,13 +1273,12 @@
                 }
 
                 if (searchQuery) {
-                    const haystack = `${c.name || ''} ${c.set || ''} ${c.number || ''}`.toLowerCase();
+                    const haystack = `${c.name || ''} ${c.set || ''} ${c.number || ''} ${cardLang}`.toLowerCase();
                     if (!haystack.includes(searchQuery)) return false;
                 }
                 return true;
             });
 
-            // Actualizar subtítulo dinámico con el recuento y valor de la expansión filtrada
             const sectionSubtitle = document.getElementById('section-subtitle');
             if (sectionSubtitle) {
                 if (selectedExpansion !== 'all') {
@@ -1178,7 +1295,6 @@
                 }
             }
 
-            // Ordenar
             filtered.sort((a, b) => {
                 const qtyA = Math.max(1, parseInt(a.quantity, 10) || 1);
                 const qtyB = Math.max(1, parseInt(b.quantity, 10) || 1);
@@ -1218,6 +1334,8 @@
             emptyState.classList.add('hidden');
             grid.innerHTML = filtered.map(card => {
                 const isComprada = card.mode === 'compradas';
+                const langCode = card.language || 'ESP';
+                const langInfo = LANGUAGE_META[langCode] || LANGUAGE_META.ESP;
                 const qty = Math.max(1, parseInt(card.quantity, 10) || 1);
                 const unitMarket = parseFloat(card.marketPrice) || 0;
                 const unitPurchase = parseFloat(card.purchasePrice) || 0;
@@ -1226,11 +1344,19 @@
                 const profit = totalMarket - totalPurchase;
                 const profitPct = totalPurchase > 0 ? ((profit / totalPurchase) * 100).toFixed(1) : '0.0';
                 const cmLink = buildCardmarketUrl(card);
+                const asianMarket = buildAsianMarketUrl(card);
+                const updatedLabel = formatUpdatedDate(card.priceUpdatedAt);
                 const imgSrc = card.imageUrl || 'https://placehold.co/300x420/1e293b/94a3b8?text=Pokemon+TCG';
 
                 const badgeHtml = isComprada
                     ? `<span class="px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/25 text-blue-200 border border-blue-500/35 backdrop-blur-md"><i class="fa-solid fa-bag-shopping mr-0.5 sm:mr-1"></i>Comprada</span>`
                     : `<span class="px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/25 text-amber-200 border border-amber-500/35 backdrop-blur-md"><i class="fa-solid fa-wand-magic-sparkles mr-0.5 sm:mr-1"></i>Apertura</span>`;
+
+                const langBadgeHtml = `<span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold border backdrop-blur-md ${langInfo.badgeClass}">${langInfo.flag} ${langInfo.label}</span>`;
+
+                const lockBadgeHtml = card.priceLocked
+                    ? `<span title="Precio manual fijado" class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-slate-900/90 text-slate-300 border border-slate-600/80"><i class="fa-solid fa-lock"></i></span>`
+                    : '';
 
                 const qtyControlHtml = `
                     <div class="inline-flex items-center rounded-md bg-slate-950/90 border border-amber-400/50 shadow-md backdrop-blur-md overflow-hidden">
@@ -1250,6 +1376,7 @@
                             <div class="bg-slate-950/60 p-1.5 sm:p-2 rounded-lg sm:rounded-xl border border-slate-800/80 min-w-0">
                                 <span class="block text-[9px] sm:text-[10px] text-slate-400">${qty > 1 ? `Mercado (x${qty})` : 'Mercado'}</span>
                                 <span class="font-extrabold text-white truncate block">${formatEuro(totalMarket)}</span>
+                                ${updatedLabel ? `<span class="block text-[8px] sm:text-[9px] text-emerald-400/90 font-medium">${updatedLabel}</span>` : ''}
                             </div>
                         </div>
                         <div class="mt-1.5 sm:mt-2 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl flex items-center justify-between gap-1 text-[10px] sm:text-xs font-bold ${profit >= 0 ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25' : 'bg-rose-500/15 text-rose-400 border border-rose-500/25'}">
@@ -1263,10 +1390,31 @@
                                 <div class="min-w-0">
                                     <span class="block text-[10px] sm:text-xs text-slate-400 font-medium">${qty > 1 ? `Total (x${qty})` : 'Mercado'}</span>
                                     ${qty > 1 ? `<span class="block text-[9px] sm:text-[10px] text-slate-500 truncate">${formatEuro(unitMarket)} c/u</span>` : ''}
+                                    ${updatedLabel ? `<span class="block text-[8px] sm:text-[9px] text-emerald-400/90 font-medium">${updatedLabel}</span>` : ''}
                                 </div>
                                 <span class="text-xs sm:text-base font-extrabold text-amber-400 truncate">${formatEuro(totalMarket)}</span>
                             </div>
                         </div>
+                    `;
+
+                const marketButtonsHtml = asianMarket
+                    ? `
+                        <div class="mt-2 sm:mt-2.5 grid grid-cols-2 gap-1.5">
+                            <a href="${cmLink}" target="_blank" rel="noopener noreferrer" class="py-1.5 sm:py-2 px-1.5 sm:px-2 rounded-lg sm:rounded-xl bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/35 text-blue-300 hover:text-white text-[10px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-colors truncate">
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                                <span>Cardmarket</span>
+                            </a>
+                            <a href="${asianMarket.url}" target="_blank" rel="noopener noreferrer" class="py-1.5 sm:py-2 px-1.5 sm:px-2 rounded-lg sm:rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/35 text-amber-300 hover:text-white text-[10px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-colors truncate">
+                                <i class="fa-solid fa-yen-sign text-[9px]"></i>
+                                <span class="truncate">${asianMarket.label}</span>
+                            </a>
+                        </div>
+                    `
+                    : `
+                        <a href="${cmLink}" target="_blank" rel="noopener noreferrer" class="mt-2 sm:mt-2.5 w-full py-1.5 sm:py-2 px-2 sm:px-3 rounded-lg sm:rounded-xl bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/35 text-blue-300 hover:text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-colors">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[9px] sm:text-[10px]"></i>
+                            <span>Cardmarket</span>
+                        </a>
                     `;
 
                 return `
@@ -1276,10 +1424,12 @@
                             <div class="card-img-wrapper aspect-[2.5/3.5] w-full rounded-xl sm:rounded-2xl bg-slate-950 border border-slate-800/90 mb-2 sm:mb-3 relative group">
                                 <img src="${imgSrc}" onerror="this.src='https://placehold.co/300x420/1e293b/94a3b8?text=Carta+Pokemon'" alt="${escapeHtml(card.name)}" class="w-full h-full object-contain p-1">
                                 
-                                <!-- Etiqueta Apertura / Comprada y Control Rápido de Cantidad -->
-                                <div class="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 flex items-center gap-1 flex-wrap">
+                                <!-- Etiqueta Apertura / Comprada, Idioma, Candado y Cantidad -->
+                                <div class="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 flex items-center gap-1 flex-wrap pr-12">
                                     ${badgeHtml}
+                                    ${langBadgeHtml}
                                     ${qtyControlHtml}
+                                    ${lockBadgeHtml}
                                 </div>
 
                                 <!-- Botones Editar / Eliminar -->
@@ -1304,12 +1454,7 @@
 
                         <div>
                             ${pricingHtml}
-
-                            <!-- Enlace Directo a Cardmarket -->
-                            <a href="${cmLink}" target="_blank" rel="noopener noreferrer" class="mt-2 sm:mt-2.5 w-full py-1.5 sm:py-2 px-2 sm:px-3 rounded-lg sm:rounded-xl bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/35 text-blue-300 hover:text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-colors">
-                                <i class="fa-solid fa-arrow-up-right-from-square text-[9px] sm:text-[10px]"></i>
-                                <span>Cardmarket</span>
-                            </a>
+                            ${marketButtonsHtml}
                         </div>
                     </article>
                 `;
@@ -1326,6 +1471,23 @@
         }
 
         // 8. MODAL AÑADIR / EDITAR CARTA
+        window.setFormLanguage = (lang, autoLockAsian = true) => {
+            currentFormLanguage = lang || 'ESP';
+            document.getElementById('card-language').value = currentFormLanguage;
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-lang') === currentFormLanguage;
+                btn.className = isSelected
+                    ? 'lang-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-amber-400 bg-amber-500/20 text-amber-300 transition-all'
+                    : 'lang-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition-all';
+            });
+            if (autoLockAsian) {
+                const lockEl = document.getElementById('card-price-locked');
+                if (lockEl) {
+                    lockEl.checked = (currentFormLanguage === 'JPN' || currentFormLanguage === 'CHN');
+                }
+            }
+        };
+
         window.setFormMode = (mode) => {
             currentFormMode = mode;
             const btnApertura = document.getElementById('form-mode-apertura');
@@ -1352,7 +1514,10 @@
         window.openAddModal = (forcedMode = null) => {
             document.getElementById('card-form').reset();
             document.getElementById('edit-card-id').value = '';
+            document.getElementById('card-api-id').value = '';
             document.getElementById('card-quantity').value = 1;
+            document.getElementById('card-price-locked').checked = false;
+            setFormLanguage('ESP', true);
             document.getElementById('modal-title').innerHTML = '<i class="fa-solid fa-plus-circle text-red-500"></i><span>Añadir Nueva Carta</span>';
             document.getElementById('preview-img').src = 'https://images.pokemontcg.io/base1/4.png';
             document.getElementById('api-results').classList.add('hidden');
@@ -1381,8 +1546,10 @@
             }
 
             document.getElementById('edit-card-id').value = card.id;
+            document.getElementById('card-api-id').value = card.apiCardId || '';
             document.getElementById('modal-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-amber-400"></i><span>Editar Carta</span>';
             document.getElementById('card-name').value = card.name || '';
+            setFormLanguage(card.language || 'ESP', false);
             document.getElementById('card-set').value = card.set || '';
             document.getElementById('card-number').value = card.number || '';
             qtySelect.value = String(qtyVal);
@@ -1391,6 +1558,7 @@
             document.getElementById('card-cm-url').value = card.cmUrl || '';
             document.getElementById('card-purchase-price').value = card.purchasePrice ?? '';
             document.getElementById('card-market-price').value = card.marketPrice ?? '';
+            document.getElementById('card-price-locked').checked = Boolean(card.priceLocked);
             document.getElementById('api-results').classList.add('hidden');
 
             setFormMode(card.mode || 'apertura');
@@ -1410,7 +1578,9 @@
         window.handleSaveCard = async (e) => {
             e.preventDefault();
             const id = document.getElementById('edit-card-id').value;
+            const apiCardId = document.getElementById('card-api-id').value.trim();
             const name = document.getElementById('card-name').value.trim();
+            const language = document.getElementById('card-language').value || 'ESP';
             const set = document.getElementById('card-set').value.trim();
             const number = document.getElementById('card-number').value.trim();
             const quantity = Math.max(1, parseInt(document.getElementById('card-quantity').value, 10) || 1);
@@ -1420,9 +1590,12 @@
             const purchasePrice = currentFormMode === 'compradas'
                 ? (parseFloat(document.getElementById('card-purchase-price').value) || 0)
                 : 0;
+            const priceLocked = document.getElementById('card-price-locked').checked;
 
             const payload = {
+                apiCardId,
                 name,
+                language,
                 set,
                 number,
                 quantity,
@@ -1431,6 +1604,7 @@
                 mode: currentFormMode,
                 marketPrice,
                 purchasePrice,
+                priceLocked,
                 updatedAt: Date.now()
             };
 
@@ -1539,7 +1713,195 @@
             }
         });
 
-        // 10. BUSCADOR API POKÉMON TCG Y SUBIDA DE FOTO LOCAL
+        // 10. BUSCADOR API POKÉMON TCG, CONSULTA DE PRECIO Y ACTUALIZACIÓN MASIVA
+        function extractMarketPriceFromApiItem(item) {
+            const cm = item?.cardmarket?.prices || {};
+            const price = cm.trendPrice || cm.averageSellPrice || cm.avg7 || cm.avg30 || cm.lowPrice;
+            return (typeof price === 'number' && price > 0) ? Number(price.toFixed(2)) : null;
+        }
+
+        function cleanCardNameForApi(rawName) {
+            // Limpia etiquetas habituales de Cardmarket como "(SFA 038) ESP", "JPN", "CHN", etc.
+            return String(rawName || '')
+                .replace(/\([^)]*\)/g, ' ')
+                .replace(/\b(ESP|ENG|JPN|JAP|CHN|ITA|FRA|GER|KOR)\b/gi, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        async function lookupCardMarketPrice(cardData) {
+            // 1. Si tenemos el ID exacto de la API, consulta directa
+            if (cardData.apiCardId) {
+                try {
+                    const res = await fetch(`https://api.pokemontcg.io/v2/cards/${encodeURIComponent(cardData.apiCardId)}`);
+                    if (res.ok) {
+                        const json = await res.json();
+                        const price = extractMarketPriceFromApiItem(json.data);
+                        if (price !== null) return { price, apiCardId: json.data.id };
+                    }
+                } catch (e) { /* continuar con búsqueda por nombre */ }
+            }
+
+            // 2. Búsqueda inteligente por nombre limpio + número (si existe)
+            const cleanName = cleanCardNameForApi(cardData.name);
+            if (!cleanName) return null;
+
+            const rawNum = String(cardData.number || '').split('/')[0].replace(/^0+/, '').trim();
+            const queries = [];
+            if (rawNum) {
+                queries.push(`name:"${cleanName}" number:${rawNum}`);
+            }
+            queries.push(`name:"${cleanName}"`);
+
+            for (const q of queries) {
+                try {
+                    const res = await fetch(`https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent(q)}&pageSize=6`);
+                    if (!res.ok) continue;
+                    const json = await res.json();
+                    const list = json.data || [];
+                    if (list.length === 0) continue;
+
+                    // Si hay set indicado, intentar priorizar coincidencia de set
+                    const targetSet = (cardData.set || '').toLowerCase().trim();
+                    let bestMatch = list[0];
+                    if (targetSet) {
+                        const setMatch = list.find(it => (it.set?.name || '').toLowerCase().includes(targetSet));
+                        if (setMatch) bestMatch = setMatch;
+                    }
+
+                    const price = extractMarketPriceFromApiItem(bestMatch);
+                    if (price !== null) {
+                        return { price, apiCardId: bestMatch.id };
+                    }
+                } catch (e) { /* intentar siguiente consulta */ }
+            }
+            return null;
+        }
+
+        window.fetchSingleCardPrice = async () => {
+            const btn = document.getElementById('fetch-single-price-btn');
+            const name = document.getElementById('card-name').value.trim();
+            const set = document.getElementById('card-set').value.trim();
+            const number = document.getElementById('card-number').value.trim();
+            const apiCardId = document.getElementById('card-api-id').value.trim();
+
+            if (!name) {
+                showToast('Escribe primero el nombre de la carta', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Buscando...';
+
+            const found = await lookupCardMarketPrice({ name, set, number, apiCardId });
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Consultar Cardmarket';
+
+            if (found) {
+                document.getElementById('card-market-price').value = found.price.toFixed(2);
+                if (found.apiCardId) document.getElementById('card-api-id').value = found.apiCardId;
+                showToast(`Tendencia Cardmarket: ${formatEuro(found.price)}`, 'success');
+            } else {
+                showToast('No encontrado en catálogo automático (JPN/CHN/especial). Introdúcelo manual.', 'error');
+            }
+        };
+
+        window.openBulkPriceModal = () => {
+            document.getElementById('bulk-progress-box').classList.add('hidden');
+            document.getElementById('bulk-result-box').classList.add('hidden');
+            document.getElementById('start-bulk-price-btn').disabled = false;
+            const modal = document.getElementById('bulk-price-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeBulkPriceModal = () => {
+            const modal = document.getElementById('bulk-price-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.runBulkPriceUpdate = async () => {
+            if (cards.length === 0) {
+                showToast('No tienes cartas en tu colección todavía', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('start-bulk-price-btn');
+            const progressBox = document.getElementById('bulk-progress-box');
+            const progressLabel = document.getElementById('bulk-progress-label');
+            const progressPct = document.getElementById('bulk-progress-pct');
+            const progressBar = document.getElementById('bulk-progress-bar');
+            const resultBox = document.getElementById('bulk-result-box');
+            const resultTitle = document.getElementById('bulk-result-title');
+            const resultDesc = document.getElementById('bulk-result-desc');
+
+            btn.disabled = true;
+            progressBox.classList.remove('hidden');
+            resultBox.classList.add('hidden');
+
+            let updatedCount = 0;
+            let lockedCount = 0;
+            let skippedCount = 0;
+            const total = cards.length;
+            const safeVault = vaultId.replace(/[^a-zA-Z0-9_-]/g, '_') || 'default';
+            const cardsCol = (useCloudSync && db && currentUser)
+                ? collection(db, 'artifacts', appId, 'public', 'data', `vault_${safeVault}`)
+                : null;
+
+            for (let i = 0; i < total; i++) {
+                const card = cards[i];
+                const pct = Math.round(((i + 1) / total) * 100);
+                progressLabel.textContent = `Revisando (${i + 1}/${total}): ${card.name}`;
+                progressPct.textContent = `${pct}%`;
+                progressBar.style.width = `${pct}%`;
+
+                // Omitir cartas con precio bloqueado, idioma JPN/CHN o etiquetas asiáticas
+                const isAsianLang = card.language === 'JPN' || card.language === 'CHN';
+                const isAsianTag = /\b(JPN|JAP|CHN|KOR)\b/i.test(`${card.name || ''} ${card.set || ''}`);
+                if (card.priceLocked || isAsianLang || isAsianTag) {
+                    lockedCount++;
+                    continue;
+                }
+
+                const found = await lookupCardMarketPrice(card);
+                if (found) {
+                    const nowTs = Date.now();
+                    const updateData = {
+                        marketPrice: found.price,
+                        priceUpdatedAt: nowTs,
+                        updatedAt: nowTs
+                    };
+                    if (found.apiCardId && !card.apiCardId) {
+                        updateData.apiCardId = found.apiCardId;
+                    }
+
+                    if (cardsCol) {
+                        try {
+                            await updateDoc(doc(cardsCol, card.id), updateData);
+                        } catch (e) { /* continuar */ }
+                    } else {
+                        Object.assign(card, updateData);
+                    }
+                    updatedCount++;
+                } else {
+                    skippedCount++;
+                }
+            }
+
+            if (!cardsCol) {
+                saveToLocalStorage();
+                updateAllStatsAndCounts();
+                renderCards();
+            }
+
+            btn.disabled = false;
+            resultBox.classList.remove('hidden');
+            resultTitle.textContent = `¡Actualización finalizada! (${updatedCount} actualizadas)`;
+            resultDesc.textContent = `Se actualizaron ${updatedCount} cartas con la tendencia de Cardmarket. ${lockedCount > 0 ? `${lockedCount} cartas (JPN/CHN o bloqueadas) conservaron su precio manual. ` : ''}${skippedCount > 0 ? `${skippedCount} cartas no encontradas se mantuvieron sin cambios.` : ''}`;
+            showToast(`${updatedCount} precios actualizados`, 'success');
+        };
+
         window.searchPokemonApi = async () => {
             const query = document.getElementById('api-search-query').value.trim();
             if (!query) return;
@@ -1564,12 +1926,13 @@
                         const imgLarge = item.images?.large || imgSmall;
                         const setName = item.set?.name || '';
                         const num = item.number && item.set?.printedTotal ? `${item.number}/${item.set.printedTotal}` : (item.number || '');
-                        const trendPrice = item.cardmarket?.prices?.trendPrice || item.cardmarket?.prices?.averageSellPrice || '';
+                        const trendPrice = extractMarketPriceFromApiItem(item) || '';
                         const cmUrl = item.cardmarket?.url || '';
 
                         return `
                             <button type="button"
                                 onclick='selectApiCard(${JSON.stringify({
+                                    apiCardId: item.id,
                                     name: item.name,
                                     set: setName,
                                     number: num,
@@ -1594,6 +1957,7 @@
         };
 
         window.selectApiCard = (data) => {
+            document.getElementById('card-api-id').value = data.apiCardId || '';
             document.getElementById('card-name').value = data.name || '';
             document.getElementById('card-set').value = data.set || '';
             document.getElementById('card-number').value = data.number || '';
@@ -1604,12 +1968,12 @@
             if (data.cmUrl) {
                 document.getElementById('card-cm-url').value = data.cmUrl;
             }
-            if (data.price && !document.getElementById('card-market-price').value) {
+            if (data.price) {
                 document.getElementById('card-market-price').value = Number(data.price).toFixed(2);
             }
             updateLiveCardmarketLink();
             document.getElementById('api-results').classList.add('hidden');
-            showToast('Datos e imagen cargados', 'success');
+            showToast('Datos, imagen y precio cargados', 'success');
         };
 
         window.handleLocalImageUpload = (event) => {
