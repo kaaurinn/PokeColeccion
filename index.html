@@ -918,7 +918,19 @@
 
         // 3. INICIALIZACIÓN DE FIREBASE O ALMACENAMIENTO LOCAL
         async function initStorage() {
-            const userFirebaseConfig = null;
+            const vaultInput = document.getElementById('vault-code-input');
+            if (vaultInput) vaultInput.value = vaultId;
+
+            const userFirebaseConfig = {
+                apiKey: "AIzaSyBSfRmdNSw7m8t3hDoDOONlVArqQLUwv9Q",
+                authDomain: "pokecoleccion-d89e1.firebaseapp.com",
+                projectId: "pokecoleccion-d89e1",
+                storageBucket: "pokecoleccion-d89e1.firebasestorage.app",
+                messagingSenderId: "77913191899",
+                appId: "1:77913191899:web:781556c4c700fbc7e723fe",
+                measurementId: "G-0S1DFVXPVF"
+            };
+
             const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
                 ? JSON.parse(__firebase_config)
                 : userFirebaseConfig;
