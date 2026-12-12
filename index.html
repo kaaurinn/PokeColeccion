@@ -294,8 +294,8 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <!-- Desplegable dinámico de Expansiones -->
-                    <div class="relative flex-1 sm:flex-initial sm:w-48">
+                    <!-- Desplegable dinámico de Expansiones (solo muestra las que tienes y su cantidad) -->
+                    <div class="relative flex-1 sm:flex-initial sm:w-52">
                         <i class="fa-solid fa-layer-group absolute left-3 top-1/2 -translate-y-1/2 text-amber-400 text-xs pointer-events-none"></i>
                         <select id="expansion-filter" onchange="renderCards()" title="Filtrar por expansión" class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs sm:text-sm font-medium text-slate-200 focus:outline-none focus:border-amber-500 truncate">
                             <option value="all">Todas las expansiones (0)</option>
@@ -803,16 +803,16 @@
         let unsubscribeSnapshot = null;
 
         let cards = [];
-        let currentView = 'todas';
-        let currentFormMode = 'apertura';
-        let currentFormLanguage = 'ESP';
+        let currentView = 'todas'; // 'todas' | 'apertura' | 'compradas'
+        let currentFormMode = 'apertura'; // 'apertura' | 'compradas'
+        let currentFormLanguage = 'ESP'; // 'ESP' | 'ENG' | 'JPN' | 'CHN'
         let cardToDeleteId = null;
 
         const LANGUAGE_META = {
-            ESP: { flag: '🇪🇸', label: 'ESP', badgeClass: 'bg-red-500/25 text-red-200 border-red-400/40', cmLangId: 4 },
-            ENG: { flag: '🇬🇧', label: 'ENG', badgeClass: 'bg-indigo-500/25 text-indigo-200 border-indigo-400/40', cmLangId: 1 },
-            JPN: { flag: '🇯🇵', label: 'JPN', badgeClass: 'bg-rose-500/25 text-rose-200 border-rose-400/40', cmLangId: 7 },
-            CHN: { flag: '🇨🇳', label: 'CHN', badgeClass: 'bg-amber-500/25 text-amber-200 border-amber-400/40', cmLangId: 10 }
+            ESP: { flag: '🇪🇸', label: 'ESP', badgeClass: 'bg-red-500/25 text-red-200 border-red-400/40' },
+            ENG: { flag: '🇬🇧', label: 'ENG', badgeClass: 'bg-indigo-500/25 text-indigo-200 border-indigo-400/40' },
+            JPN: { flag: '🇯🇵', label: 'JPN', badgeClass: 'bg-rose-500/25 text-rose-200 border-rose-400/40' },
+            CHN: { flag: '🇨🇳', label: 'CHN', badgeClass: 'bg-amber-500/25 text-amber-200 border-amber-400/40' }
         };
 
         function setCloudStatusUI(state, title, desc) {
@@ -1182,6 +1182,7 @@
             const sortBy = document.getElementById('sort-select')?.value || 'newest';
             const getQty = (c) => Math.max(1, parseInt(c.quantity, 10) || 1);
 
+            // Filtrar según vista, idioma, expansión y búsqueda
             let filtered = cards.filter(c => {
                 if (currentView === 'apertura' && c.mode !== 'apertura') return false;
                 if (currentView === 'compradas' && c.mode !== 'compradas') return false;
@@ -1341,7 +1342,7 @@
                             <div class="card-img-wrapper aspect-[2.5/3.5] w-full rounded-xl sm:rounded-2xl bg-slate-950 border border-slate-800/90 mb-2 sm:mb-3 relative group">
                                 <img src="${imgSrc}" onerror="this.src='https://placehold.co/300x420/1e293b/94a3b8?text=Carta+Pokemon'" alt="${escapeHtml(card.name)}" class="w-full h-full object-contain p-1">
                                 
-                                <!-- Etiqueta Apertura / Comprada, Idioma y Cantidad -->
+                                <!-- Etiqueta Apertura / Comprada, Idioma y Control Rápido de Cantidad -->
                                 <div class="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 flex items-center gap-1 flex-wrap pr-12">
                                     ${badgeHtml}
                                     ${langBadgeHtml}
