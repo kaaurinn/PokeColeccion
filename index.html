@@ -12,8 +12,8 @@
     <meta name="apple-mobile-web-app-title" content="PokeColección">
     
     <!-- Logo personalizado JPEG para pestaña e instalación en móvil -->
-    <link rel="icon" type="image/jpeg" href="logo.jpeg">
-    <link rel="apple-touch-icon" href="logo.jpeg">
+    <link rel="icon" type="image/jpeg" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -176,10 +176,10 @@
     <!-- HEADER SUPERIOR (Desktop & Móvil) -->
     <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80">
         <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-4">
-            <!-- Logo e Identidad -->
+            <!--  e Identidad -->
             <div class="flex items-center gap-2 shrink-0 cursor-pointer" onclick="switchView('todas')">
                 <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-red-500 via-red-600 to-slate-900 p-0.5 shadow-lg shadow-red-500/20 flex items-center justify-center overflow-hidden">
-                    <img src="logo.jpeg" alt="Logo PokeColección" class="w-full h-full object-cover rounded-[10px]">
+                    <img src="logo.png" alt="Logo PokeColección" class="w-full h-full object-cover rounded-[10px]">
                 </div>
                 <div class="hidden sm:block">
                     <h1 class="text-base sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-amber-300 bg-clip-text text-transparent">
@@ -732,7 +732,7 @@
         import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // 1. GENERACIÓN DINÁMICA DE MANIFEST PWA (con URL absoluta para el icono)
-        const absoluteLogoUrl = new URL('logo.jpeg', window.location.href).href;
+        const absoluteLogoUrl = new URL('logo.png', window.location.href).href;
         const manifestObj = {
             name: "PokeColección - Gestor de Cartas Pokémon",
             short_name: "PokeColección",
