@@ -11,9 +11,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="PokeColección">
     
-    <!-- Icono Pokéball SVG inline para pestaña e instalación en móvil -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ccircle cx='50' cy='50' r='38' fill='%23ffffff' stroke='%231e293b' stroke-width='4'/%3E%3Cpath d='M12 50 A38 38 0 0 1 88 50 Z' fill='%23ef4444'/%3E%3Crect x='12' y='46' width='76' height='8' fill='%231e293b'/%3E%3Ccircle cx='50' cy='50' r='12' fill='%23ffffff' stroke='%231e293b' stroke-width='5'/%3E%3Ccircle cx='50' cy='50' r='5' fill='%23cbd5e1'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ccircle cx='50' cy='50' r='38' fill='%23ffffff' stroke='%231e293b' stroke-width='4'/%3E%3Cpath d='M12 50 A38 38 0 0 1 88 50 Z' fill='%23ef4444'/%3E%3Crect x='12' y='46' width='76' height='8' fill='%231e293b'/%3E%3Ccircle cx='50' cy='50' r='12' fill='%23ffffff' stroke='%231e293b' stroke-width='5'/%3E%3Ccircle cx='50' cy='50' r='5' fill='%23cbd5e1'/%3E%3C/svg%3E">
+    <!-- Logo personalizado JPEG para pestaña e instalación en móvil -->
+    <link rel="icon" type="image/jpeg" href="logo.jpeg">
+    <link rel="apple-touch-icon" href="logo.jpeg">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -178,14 +178,8 @@
         <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-4">
             <!-- Logo e Identidad -->
             <div class="flex items-center gap-2 shrink-0 cursor-pointer" onclick="switchView('todas')">
-                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-red-500 via-red-600 to-slate-900 p-0.5 shadow-lg shadow-red-500/20 flex items-center justify-center">
-                    <svg class="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="42" fill="#ffffff" stroke="#0f172a" stroke-width="6"/>
-                        <path d="M8 50 A42 42 0 0 1 92 50 Z" fill="#ef4444"/>
-                        <rect x="8" y="45" width="84" height="10" fill="#0f172a"/>
-                        <circle cx="50" cy="50" r="14" fill="#ffffff" stroke="#0f172a" stroke-width="6"/>
-                        <circle cx="50" cy="50" r="6" fill="#cbd5e1"/>
-                    </svg>
+                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-red-500 via-red-600 to-slate-900 p-0.5 shadow-lg shadow-red-500/20 flex items-center justify-center overflow-hidden">
+                    <img src="logo.jpeg" alt="Logo PokeColección" class="w-full h-full object-cover rounded-[10px]">
                 </div>
                 <div class="hidden sm:block">
                     <h1 class="text-base sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-amber-300 bg-clip-text text-transparent">
@@ -615,7 +609,7 @@
             </div>
             <div class="mt-4 space-y-4 text-sm text-slate-300">
                 <p class="text-slate-400 text-xs">
-                    Esta aplicación es una <strong>PWA</strong>. Puedes instalarla con su propio icono de Pokéball en tu móvil y ordenador sin pasar por tiendas de aplicaciones:
+                    Esta aplicación es una <strong>PWA</strong>. Puedes instalarla con tu propio icono en tu móvil y ordenador sin pasar por tiendas de aplicaciones:
                 </p>
                 
                 <div id="install-prompt-container" class="hidden">
@@ -748,14 +742,14 @@
             theme_color: "#0f172a",
             icons: [
                 {
-                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ccircle cx='50' cy='50' r='38' fill='%23ffffff' stroke='%231e293b' stroke-width='4'/%3E%3Cpath d='M12 50 A38 38 0 0 1 88 50 Z' fill='%23ef4444'/%3E%3Crect x='12' y='46' width='76' height='8' fill='%231e293b'/%3E%3Ccircle cx='50' cy='50' r='12' fill='%23ffffff' stroke='%231e293b' stroke-width='5'/%3E%3Ccircle cx='50' cy='50' r='5' fill='%23cbd5e1'/%3E%3C/svg%3E",
+                    src: "logo.jpeg",
                     sizes: "192x192",
-                    type: "image/svg+xml"
+                    type: "image/jpeg"
                 },
                 {
-                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ccircle cx='50' cy='50' r='38' fill='%23ffffff' stroke='%231e293b' stroke-width='4'/%3E%3Cpath d='M12 50 A38 38 0 0 1 88 50 Z' fill='%23ef4444'/%3E%3Crect x='12' y='46' width='76' height='8' fill='%231e293b'/%3E%3Ccircle cx='50' cy='50' r='12' fill='%23ffffff' stroke='%231e293b' stroke-width='5'/%3E%3Ccircle cx='50' cy='50' r='5' fill='%23cbd5e1'/%3E%3C/svg%3E",
+                    src: "logo.jpeg",
                     sizes: "512x512",
-                    type: "image/svg+xml"
+                    type: "image/jpeg"
                 }
             ]
         };
