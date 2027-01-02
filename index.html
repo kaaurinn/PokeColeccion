@@ -1,241 +1,4 @@
-<!DOCTYPE html>
-<html lang="es" class="dark">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>PokeColección | Mi Colección TCG</title>
-    
-    <!-- PWA Meta Tags & Theme -->
-    <meta name="theme-color" content="#0f172a">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="PokeColección">
-    
-    <!-- Logo personalizado JPEG para pestaña e instalación en móvil -->
-    <link rel="icon" type="image/jpeg" href="logo.jpeg">
-    <link rel="apple-touch-icon" href="logo.jpeg">
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome para iconos -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Fuente Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        pokeRed: '#EF4444',
-                        pokeBlue: '#3B82F6',
-                        pokeYellow: '#F59E0B',
-                        pokeDark: '#0B1120',
-                        pokeCard: '#151F32',
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        /* Evitar cualquier desbordamiento horizontal en móvil */
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
-
-        html, body {
-            overflow-x: hidden;
-            max-width: 100%;
-            width: 100%;
-        }
-
-        /* Cuadrícula forzada a 2 columnas en móvil y 3-4 en escritorio */
-        #cards-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.65rem;
-            width: 100%;
-        }
-
-        @media (min-width: 768px) {
-            #cards-grid {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                gap: 1.25rem;
-            }
-        }
-
-        @media (min-width: 1024px) {
-            #cards-grid {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
-            }
-        }
-
-        /* Fondo temático Pokémon luminoso y vibrante */
-        body {
-            background-color: #2d4366;
-            background-image: 
-                radial-gradient(circle at 12% 14%, rgba(255, 115, 115, 0.36) 0%, transparent 45%),
-                radial-gradient(circle at 88% 16%, rgba(56, 189, 248, 0.42) 0%, transparent 48%),
-                radial-gradient(circle at 50% 82%, rgba(253, 224, 71, 0.34) 0%, transparent 52%),
-                radial-gradient(circle at 20% 75%, rgba(74, 222, 128, 0.24) 0%, transparent 45%),
-                linear-gradient(145deg, #273c5e 0%, #37537d 50%, #2a4063 100%),
-                url("data:image/svg+xml,%3Csvg width='140' height='140' viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.14' stroke-width='2.2'%3E%3Ccircle cx='35' cy='35' r='18'/%3E%3Cline x1='17' y1='35' x2='29' y2='35'/%3E%3Cline x1='41' y1='35' x2='53' y2='35'/%3E%3Ccircle cx='35' cy='35' r='6'/%3E%3Cpath d='M105 85 L112 100 L98 100 Z'/%3E%3Ccircle cx='105' cy='105' r='9'/%3E%3Cpath d='M30 105 Q35 90 40 105 T30 105'/%3E%3Cpolygon points='105,22 108,31 117,31 110,36 112,45 105,40 98,45 100,36 93,31 102,31'/%3E%3C/g%3E%3C/svg%3E");
-            background-attachment: fixed;
-            color: #ffffff;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        /* Efecto cristal luminoso con mayor claridad */
-        .glass-panel {
-            background: rgba(34, 51, 79, 0.86);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            box-shadow: 0 8px 32px rgba(15, 23, 42, 0.25);
-        }
-
-        .glass-card {
-            background: linear-gradient(145deg, rgba(53, 76, 112, 0.90) 0%, rgba(36, 54, 82, 0.94) 100%);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.20);
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-        }
-
-        .glass-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(253, 224, 71, 0.6);
-            box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.45), 0 0 18px rgba(253, 224, 71, 0.22);
-        }
-
-        /* Brillo holográfico sutil al pasar sobre la imagen de la carta */
-        .card-img-wrapper {
-            position: relative;
-            overflow: hidden;
-        }
-        .card-img-wrapper::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(
-                to bottom right,
-                rgba(255, 255, 255, 0) 0%,
-                rgba(255, 255, 255, 0) 40%,
-                rgba(255, 255, 255, 0.18) 50%,
-                rgba(255, 255, 255, 0) 60%,
-                rgba(255, 255, 255, 0) 100%
-            );
-            transform: rotate(30deg);
-            transition: transform 0.6s ease;
-            pointer-events: none;
-        }
-        .glass-card:hover .card-img-wrapper::after {
-            transform: rotate(30deg) translate(25%, 25%);
-        }
-
-        /* Scrollbar personalizada */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.5);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(100, 116, 139, 0.4);
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(148, 163, 184, 0.6);
-        }
-
-        /* Safe area para iPhone con notch / barra inferior */
-        .pb-safe {
-            padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
-        }
-
-        /* Animación suave del menú desplegable */
-        @keyframes dropdownFade {
-            from { opacity: 0; transform: translateY(-8px) scale(0.97); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .dropdown-animate {
-            animation: dropdownFade 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-    </style>
-</head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-amber-500 selection:text-slate-950">
-
-    <!-- HEADER SUPERIOR (Desktop & Móvil) -->
-    <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80">
-        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-4">
-            <!--  e Identidad -->
-            <div class="flex items-center gap-2 shrink-0 cursor-pointer" onclick="switchView('todas')">
-                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-red-500 via-red-600 to-slate-900 p-0.5 shadow-lg shadow-red-500/20 flex items-center justify-center overflow-hidden">
-                    <img src="logo.jpeg" alt="Logo PokeColección" class="w-full h-full object-cover rounded-[10px]">
-                </div>
-                <div class="hidden sm:block">
-                    <h1 class="text-base sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-amber-300 bg-clip-text text-transparent">
-                        PokeColección
-                    </h1>
-                </div>
-            </div>
-
-            <!-- MENÚ DESPLEGABLE CENTRAL DE VISTAS (Todas / Apertura / Compradas) -->
-            <div class="relative flex-1 min-w-0 max-w-xs sm:max-w-sm" id="view-dropdown-wrapper">
-                <button type="button" onclick="toggleViewDropdown()" id="view-dropdown-btn" class="w-full px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl bg-slate-900/95 hover:bg-slate-800/95 border border-slate-700/90 hover:border-amber-500/50 text-left flex items-center justify-between gap-1.5 sm:gap-2 transition-all shadow-md">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span id="dropdown-current-icon" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center text-xs shrink-0">
-                            <i class="fa-solid fa-layer-group"></i>
-                        </span>
-                        <div class="min-w-0">
-                            <span class="block text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400 font-semibold leading-none">Vista</span>
-                            <span id="dropdown-current-label" class="block text-xs sm:text-sm font-bold text-white truncate mt-0.5">Todas las cartas</span>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <span id="dropdown-current-badge" class="px-1.5 sm:px-2 py-0.5 text-[11px] sm:text-xs font-extrabold rounded-full bg-slate-800 text-slate-200 border border-slate-700">0</span>
-                        <i id="dropdown-chevron" class="fa-solid fa-chevron-down text-[10px] sm:text-xs text-slate-400 transition-transform duration-200"></i>
-                    </div>
-                </button>
-
-                <!-- Opciones del Menú Desplegable -->
-                <div id="view-dropdown-menu" class="hidden dropdown-animate absolute left-0 right-0 mt-2 rounded-2xl bg-[#0f172a] border-2 border-slate-600 shadow-[0_20px_50px_rgba(0,0,0,0.85)] p-2 z-50">
-                    <!-- Opción 1: Todas las cartas -->
-                    <button type="button" onclick="switchView('todas')" id="menu-opt-todas" class="w-full p-2.5 rounded-xl flex items-center justify-between gap-2 bg-slate-800 text-white transition-colors">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center text-sm">
-                                <i class="fa-solid fa-layer-group"></i>
-                            </span>
-                            <div class="text-left">
-                                <div class="text-sm font-bold text-white">Todas las cartas</div>
-                                <div class="text-[11px] text-slate-300">Colección completa y valor total</div>
-                            </div>
-                        </div>
-                        <span id="menu-count-todas" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-950 text-slate-200 border border-slate-700">0</span>
-                    </button>
-
-                    <!-- Opción 2: Apertura (Sobres) -->
-                    <button type="button" onclick="switchView('apertura')" id="menu-opt-apertura" class="w-full mt-1.5 p-2.5 rounded-xl flex items-center justify-between gap-2 bg-[#162033] text-slate-200 hover:bg-slate-800 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            </span>
-                            <div class="text-left">
-                                <div class="text-sm font-bold text-white">Apertura (Sobres)</div>
-                                <div class="text-[11px] text-slate-300">Solo valor de mercado ganado</div>
-                            </div>
-                        </div>
-                        <span id="menu-count-apertura" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-950 text-amber-400 border border-slate-700">0</span>
-                    </button>
-
+<!-- ... existing code ... -->
                     <!-- Opción 3: Compradas -->
                     <button type="button" onclick="switchView('compradas')" id="menu-opt-compradas" class="w-full mt-1.5 p-2.5 rounded-xl flex items-center justify-between gap-2 bg-[#162033] text-slate-200 hover:bg-slate-800 transition-colors">
                         <div class="flex items-center gap-3">
@@ -249,31 +12,23 @@
                         </div>
                         <span id="menu-count-compradas" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-950 text-blue-400 border border-slate-700">0</span>
                     </button>
+
+                    <!-- Opción 4: Gastos (Total Gastado) -->
+                    <button type="button" onclick="switchView('gastos')" id="menu-opt-gastos" class="w-full mt-1.5 p-2.5 rounded-xl flex items-center justify-between gap-2 bg-[#162033] text-slate-200 hover:bg-slate-800 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-wallet"></i>
+                            </span>
+                            <div class="text-left">
+                                <div class="text-sm font-bold text-white">Gastos</div>
+                                <div class="text-[11px] text-slate-300">Cartas compradas + gastos extra</div>
+                            </div>
+                        </div>
+                        <span id="menu-count-gastos" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-950 text-purple-300 border border-slate-700">0 €</span>
+                    </button>
                 </div>
             </div>
-
-            <!-- Acciones Derecha: Instalar PWA, Sincronización y Añadir -->
-            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-                <button onclick="openPwaModal()" title="Instalar App con icono en Móvil o PC" class="p-2 sm:p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-amber-400 border border-slate-700/70 transition-colors text-xs sm:text-sm">
-                    <i class="fa-solid fa-mobile-screen-button"></i>
-                </button>
-
-                <button onclick="openSyncModal()" title="Sincronización y Copia de Seguridad" class="p-2 sm:p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-blue-400 border border-slate-700/70 transition-colors relative text-xs sm:text-sm">
-                    <i class="fa-solid fa-cloud"></i>
-                    <span id="cloud-status-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-400 absolute top-1 right-1 sm:top-1.5 sm:right-1.5 border border-slate-900"></span>
-                </button>
-
-                <button onclick="openAddModal()" class="px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-400 hover:to-rose-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-red-600/25 flex items-center gap-1.5 transition-all active:scale-95">
-                    <i class="fa-solid fa-plus"></i>
-                    <span class="hidden sm:inline">Añadir Carta</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- CONTENIDO PRINCIPAL -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-safe">
-
+<!-- ... existing code ... -->
         <!-- BARRA DE BÚSQUEDA, FILTRO POR EXPANSIÓN Y ORDENACIÓN -->
         <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5">
             <div>
@@ -281,113 +36,9 @@
                 <p id="section-subtitle" class="text-xs text-slate-400">Mostrando todas tus cartas de sobres y compradas.</p>
             </div>
 
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
+            <div id="cards-toolbar-filters" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
                 <div class="relative flex-1 sm:w-56">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                    <input type="text" id="search-input" oninput="renderCards()" placeholder="Buscar carta o número..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-500 transition-colors">
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <!-- Desplegable dinámico de Expansiones (solo muestra las que tienes y su cantidad) -->
-                    <div class="relative flex-1 sm:flex-initial sm:w-52">
-                        <i class="fa-solid fa-layer-group absolute left-3 top-1/2 -translate-y-1/2 text-amber-400 text-xs pointer-events-none"></i>
-                        <select id="expansion-filter" onchange="renderCards()" title="Filtrar por expansión" class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs sm:text-sm font-medium text-slate-200 focus:outline-none focus:border-amber-500 truncate">
-                            <option value="all">Todas las expansiones (0)</option>
-                        </select>
-                    </div>
-
-                    <!-- Filtro por Idioma -->
-                    <select id="language-filter" onchange="renderCards()" title="Filtrar por idioma" class="px-2.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-200 focus:outline-none focus:border-amber-500 shrink-0">
-                        <option value="all">🌐 Idioma</option>
-                        <option value="ESP">🇪🇸 ESP</option>
-                        <option value="ENG">🇬🇧 ENG</option>
-                        <option value="JPN">🇯🇵 JPN</option>
-                        <option value="CHN">🇨🇳 CHN</option>
-                    </select>
-
-                    <select id="sort-select" onchange="renderCards()" class="px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-amber-500 shrink-0">
-                        <option value="newest">Recientes</option>
-                        <option value="market-desc">Mayor Valor</option>
-                        <option value="market-asc">Menor Valor</option>
-                        <option value="profit-desc" id="opt-sort-profit" class="hidden">Mayor Beneficio</option>
-                        <option value="name-asc">A - Z</option>
-                    </select>
-                </div>
-            </div>
-        </section>
-
-        <!-- 1. PANEL VISTA "TODAS LAS CARTAS": Valor Total de Mercado de toda la colección -->
-        <section id="stats-view-todas" class="mb-6">
-            <div class="glass-panel rounded-3xl p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-red-500/25 relative overflow-hidden">
-                <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-red-500/15 blur-2xl pointer-events-none"></div>
-                <div>
-                    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-red-400 mb-1">
-                        <i class="fa-solid fa-layer-group"></i>
-                        <span>Valor Total de Mercado (Colección Completa)</span>
-                    </div>
-                    <div class="flex items-baseline gap-3 flex-wrap">
-                        <span id="todas-total-market" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">0,00 €</span>
-                        <span id="todas-total-count" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800/90 text-slate-200 border border-slate-700">0 cartas registradas</span>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2 shrink-0">
-                    <button onclick="openAddModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-400 hover:to-rose-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-red-600/20 flex items-center justify-center gap-2 transition-all active:scale-95">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Añadir Carta</span>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. PANEL VISTA "APERTURA (SOBRES)": Únicamente Valor Total de Mercado de Sobres -->
-        <section id="stats-view-apertura" class="hidden mb-6">
-            <div class="glass-panel rounded-3xl p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-amber-500/25 relative overflow-hidden">
-                <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-amber-500/15 blur-2xl pointer-events-none"></div>
-                <div>
-                    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        <span>Valor Total de Mercado (Apertura de Sobres)</span>
-                    </div>
-                    <div class="flex items-baseline gap-3 flex-wrap">
-                        <span id="apertura-total-market" class="text-3xl sm:text-4xl font-extrabold text-amber-400 tracking-tight">0,00 €</span>
-                        <span id="apertura-total-count" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">0 cartas de sobres</span>
-                    </div>
-                </div>
-
-                <button onclick="openAddModal('apertura')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 shrink-0 transition-all active:scale-95">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>Añadir Carta de Sobre</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- 3. PANEL VISTA "COMPRADAS": Total Invertido, Total Mercado y Beneficio -->
-        <section id="stats-view-compradas" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5 mb-6">
-            <!-- Total Invertido -->
-            <div class="glass-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden border-purple-500/20">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Invertido</span>
-                    <div class="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center">
-                        <i class="fa-solid fa-wallet"></i>
-                    </div>
-                </div>
-                <div id="compradas-total-invested" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0,00 €</div>
-                <p id="compradas-total-count" class="mt-1.5 text-xs text-slate-400">0 cartas compradas</p>
-            </div>
-
-            <!-- Total Mercado -->
-            <div class="glass-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden border-blue-500/20">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Valor Total Mercado</span>
-                    <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center">
-                        <i class="fa-solid fa-chart-line"></i>
-                    </div>
-                </div>
-                <div id="compradas-total-market" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0,00 €</div>
-                <p class="mt-1.5 text-xs text-slate-400">Valoración actual en mercado</p>
-            </div>
-
+<!-- ... existing code ... -->
             <!-- Beneficio Total -->
             <div class="glass-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden border-emerald-500/25">
                 <div class="flex items-center justify-between mb-1">
@@ -404,494 +55,107 @@
             </div>
         </section>
 
-        <!-- ESTADO DE CARGA -->
-        <div id="loading-state" class="py-16 text-center">
-            <div class="inline-block w-10 h-10 border-4 border-amber-500/30 border-t-amber-500 rounded-full animate-spin mb-3"></div>
-            <p class="text-slate-400 text-sm">Cargando tu colección...</p>
-        </div>
-
-        <!-- ESTADO VACÍO -->
-        <div id="empty-state" class="hidden glass-panel rounded-3xl p-10 text-center max-w-md mx-auto my-8">
-            <div class="w-16 h-16 rounded-2xl bg-slate-800/90 border border-slate-700 mx-auto flex items-center justify-center text-2xl text-amber-400 mb-4">
-                <i class="fa-solid fa-box-open"></i>
-            </div>
-            <h3 class="text-lg font-bold text-white mb-1" id="empty-title">No hay cartas todavía</h3>
-            <p class="text-sm text-slate-400 mb-5" id="empty-desc">
-                Pulsa el botón para añadir tu primera carta Pokémon con su foto y enlace de Cardmarket.
-            </p>
-            <button onclick="openAddModal()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition-all">
-                <i class="fa-solid fa-plus mr-1.5"></i> Añadir Primera Carta
-            </button>
-        </div>
-
-        <!-- GRID DE CARTAS (2 columnas en móvil, 3-4 en escritorio) -->
-        <div id="cards-grid" class="w-full">
-            <!-- Las tarjetas se renderizan dinámicamente aquí -->
-        </div>
-
-    </main>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 1: AÑADIR O EDITAR CARTA                                        -->
-    <!-- ===================================================================== -->
-    <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
-        <div class="glass-panel bg-slate-900/95 border border-slate-700/80 rounded-3xl w-full max-w-lg p-5 sm:p-6 shadow-2xl my-auto relative">
-            <!-- Cabecera Modal -->
-            <div class="flex items-center justify-between pb-4 border-b border-slate-800">
-                <h3 id="modal-title" class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-plus-circle text-red-500"></i>
-                    <span>Añadir Nueva Carta</span>
-                </h3>
-                <button onclick="closeCardModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <form id="card-form" onsubmit="handleSaveCard(event)" class="mt-4 space-y-3.5">
-                <input type="hidden" id="edit-card-id">
-
-                <!-- Selector de Modo (Apertura vs Comprada) -->
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">¿Cómo conseguiste esta carta?</label>
-                    <div class="grid grid-cols-2 gap-2 p-1 bg-slate-950 rounded-xl border border-slate-800">
-                        <button type="button" id="form-mode-apertura" onclick="setFormMode('apertura')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 bg-amber-500 text-slate-950 transition-all">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i> Apertura (Sobre)
-                        </button>
-                        <button type="button" id="form-mode-compradas" onclick="setFormMode('compradas')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 text-slate-400 hover:text-white transition-all">
-                            <i class="fa-solid fa-bag-shopping"></i> Comprada
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Buscador Rápido API Pokémon TCG para Foto y Datos Oficiales -->
-                <div class="bg-slate-950/70 p-3 rounded-2xl border border-slate-800/90">
-                    <label class="block text-xs font-semibold text-amber-400 mb-1.5">
-                        <i class="fa-solid fa-wand-sparkles mr-1"></i> Autocompletar foto desde base oficial (Pokémon TCG)
-                    </label>
-                    <div class="flex gap-2">
-                        <input type="text" id="api-search-query" placeholder="Ej: Charizard ex, Umbreon VMAX, Pikachu..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
-                        <button type="button" onclick="searchPokemonApi()" id="api-search-btn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 font-semibold text-xs sm:text-sm border border-slate-700 transition-colors flex items-center gap-1.5">
-                            <i class="fa-solid fa-search"></i> Buscar
-                        </button>
-                    </div>
-                    <div id="api-results" class="hidden mt-2.5 max-h-40 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 gap-2 pr-1"></div>
-                </div>
-
-                <!-- Vista Previa Imagen + Campos Principales -->
-                <div class="flex gap-3.5 items-start">
-                    <div class="w-24 sm:w-28 shrink-0">
-                        <div class="aspect-[2.5/3.5] rounded-xl bg-slate-950 border border-slate-700 overflow-hidden flex items-center justify-center relative">
-                            <img id="preview-img" src="https://images.pokemontcg.io/base1/4.png" onerror="this.src='https://placehold.co/250x350/1e293b/94a3b8?text=Sin+Foto'" alt="Vista previa" class="w-full h-full object-cover">
-                        </div>
-                        <label class="mt-1.5 block text-center text-[11px] text-blue-400 hover:text-blue-300 cursor-pointer font-medium">
-                            <i class="fa-solid fa-camera mr-1"></i>Subir foto
-                            <input type="file" accept="image/*" onchange="handleLocalImageUpload(event)" class="hidden">
-                        </label>
-                    </div>
-
-                    <div class="flex-1 space-y-2.5">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Nombre de la Carta *</label>
-                            <input type="text" id="card-name" required placeholder="Ej: Charizard ex SIR" oninput="updateLiveCardmarketLink()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
-                        </div>
-
-                        <!-- Selector de Idioma de la Carta -->
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">Idioma de la Carta</label>
-                            <div class="grid grid-cols-4 gap-1.5" id="language-selector-group">
-                                <button type="button" data-lang="ESP" onclick="setFormLanguage('ESP')" class="lang-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-amber-400 bg-amber-500/20 text-amber-300 transition-all">🇪🇸 ESP</button>
-                                <button type="button" data-lang="ENG" onclick="setFormLanguage('ENG')" class="lang-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition-all">🇬🇧 ENG</button>
-                                <button type="button" data-lang="JPN" onclick="setFormLanguage('JPN')" class="lang-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition-all">🇯🇵 JPN</button>
-                                <button type="button" data-lang="CHN" onclick="setFormLanguage('CHN')" class="lang-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition-all">🇨🇳 CHN</button>
-                            </div>
-                            <input type="hidden" id="card-language" value="ESP">
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="block text-xs font-medium text-slate-300 mb-1">Expansión / Set</label>
-                                <input type="text" id="card-set" list="existing-expansions-list" placeholder="Ej: Shrouded Fable" oninput="updateLiveCardmarketLink()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
-                                <datalist id="existing-expansions-list"></datalist>
-                            </div>
-                            <div class="grid grid-cols-2 gap-1.5">
-                                <div>
-                                    <label class="block text-xs font-medium text-slate-300 mb-1">Número</label>
-                                    <input type="text" id="card-number" placeholder="199/165" oninput="updateLiveCardmarketLink()" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
-                                </div>
-                                <div>
-                                    <label for="card-quantity" class="block text-xs font-bold text-amber-300 mb-1">Cantidad</label>
-                                    <select id="card-quantity" class="w-full px-2 py-2 rounded-xl bg-slate-950 border border-amber-500/60 text-sm font-bold text-amber-300 focus:outline-none focus:border-amber-400">
-                                        <option value="1">1 (x1)</option>
-                                        <option value="2">2 (x2)</option>
-                                        <option value="3">3 (x3)</option>
-                                        <option value="4">4 (x4)</option>
-                                        <option value="5">5 (x5)</option>
-                                        <option value="6">6 (x6)</option>
-                                        <option value="7">7 (x7)</option>
-                                        <option value="8">8 (x8)</option>
-                                        <option value="9">9 (x9)</option>
-                                        <option value="10">10 (x10)</option>
-                                        <option value="12">12 (x12)</option>
-                                        <option value="15">15 (x15)</option>
-                                        <option value="20">20 (x20)</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">URL de Imagen</label>
-                            <input type="url" id="card-image-url" placeholder="https://..." oninput="document.getElementById('preview-img').src = this.value || 'https://placehold.co/250x350/1e293b/94a3b8?text=Carta'" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-300 focus:outline-none focus:border-amber-500">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- CAMPO ESPECÍFICO: URL DIRECTA DE CARDMARKET -->
-                <div class="bg-blue-950/25 p-3 rounded-2xl border border-blue-500/30">
+        <!-- 4. PANEL VISTA "GASTOS": Suma automática de cartas compradas + gastos manuales -->
+        <section id="stats-view-gastos" class="hidden space-y-5 mb-6">
+            <!-- Resumen de Totales -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5">
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden border-purple-400/35">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-purple-500/20 blur-xl pointer-events-none"></div>
                     <div class="flex items-center justify-between mb-1">
-                        <label for="card-cm-url" class="block text-xs font-semibold text-blue-300">
-                            <i class="fa-solid fa-link mr-1"></i> URL directa de Cardmarket (Opcional)
-                        </label>
-                        <a id="live-cm-link" href="https://www.cardmarket.com/es/Pokemon" target="_blank" rel="noopener noreferrer" class="text-[11px] text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1">
-                            Buscar en Cardmarket <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-                        </a>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-purple-300">Total Gastado</span>
+                        <div class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
                     </div>
-                    <input type="url" id="card-cm-url" placeholder="Pega aquí el enlace exacto de esta carta en Cardmarket..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-400">
-                    <p class="text-[11px] text-slate-400 mt-1">
-                        Si lo dejas vacío, el botón de la carta buscará automáticamente su nombre en Cardmarket.
-                    </p>
+                    <div id="gastos-total-general" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0,00 €</div>
+                    <p class="mt-1.5 text-xs text-slate-300">Cartas compradas + otros gastos</p>
                 </div>
 
-                <!-- Precios (Condicional según Apertura o Comprada) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0.5">
-                    <!-- Campo Precio de Compra (SOLO VISIBLE EN MODO COMPRADAS) -->
-                    <div id="purchase-price-group" class="hidden">
-                        <label class="block text-xs font-semibold text-purple-300 mb-1">
-                            <i class="fa-solid fa-tag mr-1"></i> Compra por unidad (€) *
-                        </label>
-                        <input type="number" step="0.01" min="0" id="card-purchase-price" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-purple-500/50 text-sm font-bold text-white focus:outline-none focus:border-purple-400">
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden border-blue-500/25">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Gastado en Cartas</span>
+                        <div class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                        </div>
                     </div>
-
-                    <!-- Campo Valor de Mercado (SIEMPRE VISIBLE) -->
-                    <div id="market-price-group" class="sm:col-span-2">
-                        <label class="block text-xs font-semibold text-emerald-300 mb-1">
-                            <i class="fa-solid fa-chart-line mr-1"></i> Valor Mercado por unidad (€) *
-                        </label>
-                        <input type="number" step="0.01" min="0" id="card-market-price" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-emerald-500/50 text-sm font-bold text-white focus:outline-none focus:border-emerald-400">
-                    </div>
+                    <div id="gastos-total-cards" class="text-2xl sm:text-3xl font-extrabold text-blue-300 tracking-tight">0,00 €</div>
+                    <p id="gastos-cards-count" class="mt-1.5 text-xs text-slate-400">0 cartas compradas (automático)</p>
                 </div>
 
-                <!-- Botones Guardar / Cancelar -->
-                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-800">
-                    <button type="button" onclick="closeCardModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition-colors">
-                        Cancelar
-                    </button>
-                    <button type="submit" id="save-card-btn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 text-sm font-extrabold shadow-lg shadow-emerald-500/20 transition-all">
-                        Guardar Carta
-                    </button>
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden border-amber-500/25">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Otros Gastos</span>
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                            <i class="fa-solid fa-receipt"></i>
+                        </div>
+                    </div>
+                    <div id="gastos-total-extras" class="text-2xl sm:text-3xl font-extrabold text-amber-300 tracking-tight">0,00 €</div>
+                    <p id="gastos-extras-count" class="mt-1.5 text-xs text-slate-400">0 gastos añadidos manualmente</p>
                 </div>
-            </form>
-        </div>
-    </div>
+            </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL 2: INSTALAR COMO APP (PWA) EN MÓVIL Y ORDENADOR                 -->
-    <!-- ===================================================================== -->
-    <div id="pwa-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="glass-panel bg-slate-900/95 border border-slate-700/80 rounded-3xl w-full max-w-md p-6 shadow-2xl">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-                <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-mobile-screen text-amber-400"></i> Instalar App con Icono
+            <!-- Formulario para Añadir Gasto Manual -->
+            <div class="glass-panel rounded-3xl p-4 sm:p-5 border-slate-700/80">
+                <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2 mb-3">
+                    <i class="fa-solid fa-circle-plus text-purple-400"></i>
+                    <span>Añadir gasto manual</span>
                 </h3>
-                <button onclick="document.getElementById('pwa-modal').classList.replace('flex', 'hidden')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <div class="mt-4 space-y-4 text-sm text-slate-300">
-                <p class="text-slate-400 text-xs">
-                    Esta aplicación es una <strong>PWA</strong>. Puedes instalarla con tu propio icono en tu móvil y ordenador sin pasar por tiendas de aplicaciones:
-                </p>
-                
-                <div id="install-prompt-container" class="hidden">
-                    <button onclick="triggerPwaInstall()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg">
-                        <i class="fa-solid fa-download mr-2"></i> Instalar PokeColección Ahora
-                    </button>
-                </div>
-
-                <div class="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800 space-y-2">
-                    <div class="font-bold text-white flex items-center gap-2">
-                        <i class="fa-brands fa-apple text-lg"></i> En iPhone / iPad (Safari):
+                <form id="expense-form" onsubmit="handleAddExpense(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                    <div class="sm:col-span-5">
+                        <label for="expense-name" class="block text-xs font-medium text-slate-300 mb-1">¿Qué has comprado? *</label>
+                        <input type="text" id="expense-name" required placeholder="Ej: Caja de sobres, ETB, fundas, álbum..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-400">
                     </div>
-                    <ol class="list-decimal list-inside text-xs text-slate-400 space-y-1">
-                        <li>Pulsa el botón <strong>Compartir</strong> <i class="fa-solid fa-arrow-up-from-bracket text-blue-400"></i> en la barra inferior.</li>
-                        <li>Desliza hacia abajo y elige <strong>"Añadir a pantalla de inicio"</strong>.</li>
-                        <li>Pulsa <strong>Añadir</strong> y tendrás el icono en tu menú.</li>
-                    </ol>
-                </div>
-
-                <div class="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800 space-y-2">
-                    <div class="font-bold text-white flex items-center gap-2">
-                        <i class="fa-brands fa-android text-emerald-400 text-lg"></i> En Android / Ordenador (Chrome):
+                    <div class="sm:col-span-3">
+                        <label for="expense-amount" class="block text-xs font-medium text-slate-300 mb-1">Precio (€) *</label>
+                        <input type="number" id="expense-amount" step="0.01" min="0" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-purple-400">
                     </div>
-                    <ol class="list-decimal list-inside text-xs text-slate-400 space-y-1">
-                        <li>Pulsa los <strong>tres puntos (⋮)</strong> arriba a la derecha.</li>
-                        <li>Selecciona <strong>"Instalar aplicación"</strong> o <strong>"Añadir a pantalla de inicio"</strong>.</li>
-                    </ol>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 3: SINCRONIZACIÓN ENTRE DISPOSITIVOS Y COPIA DE SEGURIDAD       -->
-    <!-- ===================================================================== -->
-    <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="glass-panel bg-slate-900/95 border border-slate-700/80 rounded-3xl w-full max-w-md p-6 shadow-2xl">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-                <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-cloud text-blue-400"></i> Sincronización y Datos
-                </h3>
-                <button onclick="document.getElementById('sync-modal').classList.replace('flex', 'hidden')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <div class="mt-4 space-y-4 text-sm text-slate-300">
-                <!-- Estado en vivo de Firebase -->
-                <div id="firebase-status-box" class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30">
-                    <div id="firebase-status-title" class="flex items-center gap-2 text-amber-300 font-bold text-xs uppercase tracking-wider mb-1">
-                        <i class="fa-solid fa-spinner fa-spin"></i> Conectando con Firebase...
+                    <div class="sm:col-span-2">
+                        <label for="expense-date" class="block text-xs font-medium text-slate-300 mb-1">Fecha</label>
+                        <input type="date" id="expense-date" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-purple-400">
                     </div>
-                    <p id="firebase-status-desc" class="text-xs text-slate-300 leading-relaxed">
-                        Comprobando sincronización en la nube...
-                    </p>
-                </div>
-
-                <!-- Código de Colección Compartida (Para enlazar Móvil y PC) -->
-                <div>
-                    <label class="block text-xs font-semibold text-slate-400 mb-1">Código de tu Bóveda (Móvil + Ordenador)</label>
-                    <div class="flex gap-2">
-                        <input type="text" id="vault-code-input" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-amber-300">
-                        <button onclick="copyVaultCode()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold">
-                            <i class="fa-solid fa-copy"></i>
+                    <div class="sm:col-span-2">
+                        <button type="submit" id="add-expense-btn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-500 to-fuchsia-600 hover:from-purple-400 hover:to-fuchsia-500 text-white font-bold text-sm shadow-lg shadow-purple-600/20 flex items-center justify-center gap-1.5 transition-all active:scale-95">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Añadir</span>
                         </button>
                     </div>
-                    <p class="text-[11px] text-slate-500 mt-1">
-                        Introduce este mismo código en tu otro dispositivo y pulsa "Vincular" para ver las mismas cartas al instante.
-                    </p>
-                    <button onclick="linkVaultCode()" class="mt-2 w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition-colors">
-                        Vincular / Cambiar Bóveda
-                    </button>
+                </form>
+            </div>
+
+            <!-- Lista de Gastos Manuales Registrados -->
+            <div class="glass-panel rounded-3xl p-4 sm:p-5 border-slate-700/80">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-list-ul text-amber-400"></i>
+                        <span>Historial de otros gastos</span>
+                    </h3>
+                    <span id="expenses-list-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">0</span>
                 </div>
-
-                <!-- Exportar / Importar JSON -->
-                <div class="pt-3 border-t border-slate-800">
-                    <label class="block text-xs font-semibold text-slate-400 mb-2">Copia de Seguridad Manual (Archivo)</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button onclick="exportJsonBackup()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 border border-slate-700">
-                            <i class="fa-solid fa-file-export text-emerald-400"></i> Exportar JSON
-                        </button>
-                        <label class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 border border-slate-700 cursor-pointer">
-                            <i class="fa-solid fa-file-import text-amber-400"></i> Importar JSON
-                            <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden">
-                        </label>
-                    </div>
-                </div>
+                <div id="expenses-list" class="space-y-2"></div>
             </div>
-        </div>
-    </div>
+        </section>
 
-    <!-- MODAL DE CONFIRMACIÓN ELIMINAR -->
-    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="glass-panel bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl text-center">
-            <div class="w-12 h-12 rounded-full bg-red-500/20 text-red-400 mx-auto flex items-center justify-center text-xl mb-3">
-                <i class="fa-solid fa-trash-can"></i>
-            </div>
-            <h4 class="text-base font-bold text-white mb-1">¿Eliminar esta carta?</h4>
-            <p id="delete-card-name" class="text-xs text-slate-400 mb-4">Esta acción no se puede deshacer.</p>
-            <div class="grid grid-cols-2 gap-2">
-                <button onclick="closeDeleteModal()" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">Cancelar</button>
-                <button id="confirm-delete-btn" class="py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold">Sí, Eliminar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- TOAST NOTIFICACIONES -->
-    <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="glass-panel bg-slate-900/95 border border-slate-700 px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium text-white">
-            <i id="toast-icon" class="fa-solid fa-check-circle text-emerald-400"></i>
-            <span id="toast-msg">Acción completada</span>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- SCRIPT PRINCIPAL: PWA MANIFEST, FIREBASE SYNC & PRECIOS CARDMARKET    -->
-    <!-- ===================================================================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // 1. GENERACIÓN DINÁMICA DE MANIFEST PWA (con URL absoluta para el icono)
-        const absoluteLogoUrl = new URL('logo.jpeg', window.location.href).href;
-        const manifestObj = {
-            name: "PokeColección - Gestor de Cartas Pokémon",
-            short_name: "PokeColección",
-            description: "Controla tus cartas Pokémon de apertura y compradas, su valor de mercado y beneficios.",
-            start_url: window.location.href,
-            display: "standalone",
-            background_color: "#090d16",
-            theme_color: "#0f172a",
-            icons: [
-                {
-                    src: absoluteLogoUrl,
-                    sizes: "192x192",
-                    type: "image/jpeg",
-                    purpose: "any maskable"
-                },
-                {
-                    src: absoluteLogoUrl,
-                    sizes: "512x512",
-                    type: "image/jpeg",
-                    purpose: "any maskable"
-                }
-            ]
-        };
-
-        try {
-            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-            const manifestUrl = URL.createObjectURL(manifestBlob);
-            const manifestLink = document.createElement('link');
-            manifestLink.rel = 'manifest';
-            manifestLink.href = manifestUrl;
-            document.head.appendChild(manifestLink);
-        } catch (e) {
-            console.warn("No se pudo registrar el manifiesto dinámico:", e);
-        }
-
-        let deferredPrompt = null;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            const container = document.getElementById('install-prompt-container');
-            if (container) container.classList.remove('hidden');
-        });
-
-        window.triggerPwaInstall = async () => {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            if (outcome === 'accepted') {
-                showToast('¡PokeColección instalada correctamente!', 'success');
-            }
-            deferredPrompt = null;
-            document.getElementById('install-prompt-container')?.classList.add('hidden');
-        };
-
-        // 2. ESTADO GLOBAL Y CONFIGURACIÓN DE BÓVEDA
-        const urlParams = new URLSearchParams(window.location.search);
-        let vaultId = urlParams.get('vault') || localStorage.getItem('pokecoleccion_vault_id') || 'mi-pokecoleccion-personal';
-        localStorage.setItem('pokecoleccion_vault_id', vaultId);
-
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'pokecoleccion-default';
-        let db = null;
-        let auth = null;
-        let currentUser = null;
+        <!-- ESTADO DE CARGA -->
+<!-- ... existing code ... -->
         let useCloudSync = false;
         let unsubscribeSnapshot = null;
+        let unsubscribeExpensesSnapshot = null;
 
         let cards = [];
-        let currentView = 'todas'; // 'todas' | 'apertura' | 'compradas'
+        let expenses = [];
+        let currentView = 'todas'; // 'todas' | 'apertura' | 'compradas' | 'gastos'
         let currentFormMode = 'apertura'; // 'apertura' | 'compradas'
         let currentFormLanguage = 'ESP'; // 'ESP' | 'ENG' | 'JPN' | 'CHN'
         let cardToDeleteId = null;
-
-        const LANGUAGE_META = {
-            ESP: { flag: '🇪🇸', label: 'ESP', badgeClass: 'bg-red-500/25 text-red-200 border-red-400/40' },
-            ENG: { flag: '🇬🇧', label: 'ENG', badgeClass: 'bg-indigo-500/25 text-indigo-200 border-indigo-400/40' },
-            JPN: { flag: '🇯🇵', label: 'JPN', badgeClass: 'bg-rose-500/25 text-rose-200 border-rose-400/40' },
-            CHN: { flag: '🇨🇳', label: 'CHN', badgeClass: 'bg-amber-500/25 text-amber-200 border-amber-400/40' }
-        };
-
-        function setCloudStatusUI(state, title, desc) {
-            const dot = document.getElementById('cloud-status-dot');
-            const box = document.getElementById('firebase-status-box');
-            const titleEl = document.getElementById('firebase-status-title');
-            const descEl = document.getElementById('firebase-status-desc');
-            if (!dot || !box || !titleEl || !descEl) return;
-
-            if (state === 'connected') {
-                dot.className = 'w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400 absolute top-1 right-1 sm:top-1.5 sm:right-1.5 border border-slate-900';
-                box.className = 'p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30';
-                titleEl.className = 'flex items-center gap-2 text-emerald-300 font-bold text-xs uppercase tracking-wider mb-1';
-                titleEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${escapeHtml(title)}`;
-            } else {
-                dot.className = 'w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-400 absolute top-1 right-1 sm:top-1.5 sm:right-1.5 border border-slate-900';
-                box.className = 'p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30';
-                titleEl.className = 'flex items-center gap-2 text-amber-300 font-bold text-xs uppercase tracking-wider mb-1';
-                titleEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(title)}`;
-            }
-            descEl.textContent = desc;
-        }
-
-        // 3. INICIALIZACIÓN DE FIREBASE O ALMACENAMIENTO LOCAL
-        async function initStorage() {
-            const vaultInput = document.getElementById('vault-code-input');
-            if (vaultInput) vaultInput.value = vaultId;
-
-            const userFirebaseConfig = {
-                apiKey: "AIzaSyBSfRmdNSw7m8t3hDoDOONlVArqQLUwv9Q",
-                authDomain: "pokecoleccion-d89e1.firebaseapp.com",
-                projectId: "pokecoleccion-d89e1",
-                storageBucket: "pokecoleccion-d89e1.firebasestorage.app",
-                messagingSenderId: "77913191899",
-                appId: "1:77913191899:web:781556c4c700fbc7e723fe",
-                measurementId: "G-0S1DFVXPVF"
-            };
-
-            const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
-                ? JSON.parse(__firebase_config)
-                : userFirebaseConfig;
-
-            if (firebaseConfig) {
-                try {
-                    const app = initializeApp(firebaseConfig);
-                    auth = getAuth(app);
-                    db = getFirestore(app);
-
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-
-                    onAuthStateChanged(auth, (user) => {
-                        currentUser = user;
-                        if (user) {
-                            useCloudSync = true;
-                            subscribeToVault(vaultId);
-                        } else {
-                            loadFromLocalStorage("Sesión anónima no iniciada.");
-                        }
-                    });
-                    return;
-                } catch (err) {
-                    console.warn("Usando almacenamiento local debido a error de Firebase:", err);
-                    const msg = err?.code === 'auth/unauthorized-domain'
-                        ? `Dominio no autorizado (${window.location.hostname}). Añádelo en Firebase > Authentication > Settings > Dominios autorizados.`
-                        : `Error de autenticación (${err?.code || err?.message}). Revisa que el acceso Anónimo esté activado en Firebase.`;
-                    loadFromLocalStorage(msg);
-                    return;
-                }
-            }
-            loadFromLocalStorage("Configuración de Firebase no encontrada.");
-        }
-
+<!-- ... existing code ... -->
         function subscribeToVault(targetVault) {
             if (!db || !currentUser) return;
             if (unsubscribeSnapshot) unsubscribeSnapshot();
+            if (unsubscribeExpensesSnapshot) unsubscribeExpensesSnapshot();
 
             const safeVault = targetVault.replace(/[^a-zA-Z0-9_-]/g, '_') || 'default';
             const cardsCol = collection(db, 'artifacts', appId, 'public', 'data', `vault_${safeVault}`);
+            const expensesCol = collection(db, 'artifacts', appId, 'public', 'data', `vault_${safeVault}_expenses`);
 
             unsubscribeSnapshot = onSnapshot(cardsCol, (snapshot) => {
                 cards = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -904,12 +168,22 @@
                 );
                 updateAllStatsAndCounts();
                 renderCards();
+                if (currentView === 'gastos') renderExpenses();
             }, (error) => {
                 console.error("Error leyendo Firestore:", error);
                 const msg = error?.code === 'permission-denied'
                     ? 'Permiso denegado en Firestore. Ve a Firebase > Firestore Database > Reglas y publica "allow read, write: if true;".'
                     : `Error de lectura en Firestore (${error?.code || error?.message}).`;
                 loadFromLocalStorage(msg);
+            });
+
+            unsubscribeExpensesSnapshot = onSnapshot(expensesCol, (snapshot) => {
+                expenses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                localStorage.setItem(`pokecoleccion_expenses_${safeVault}`, JSON.stringify(expenses));
+                updateAllStatsAndCounts();
+                renderExpenses();
+            }, (error) => {
+                console.error("Error leyendo gastos en Firestore:", error);
             });
         }
 
@@ -923,9 +197,16 @@
             } catch (e) {
                 cards = [];
             }
+            try {
+                const rawExp = localStorage.getItem(`pokecoleccion_expenses_${safeVault}`);
+                expenses = rawExp ? JSON.parse(rawExp) : [];
+            } catch (e) {
+                expenses = [];
+            }
             document.getElementById('loading-state')?.classList.add('hidden');
             updateAllStatsAndCounts();
             renderCards();
+            renderExpenses();
         }
 
         function saveToLocalStorage() {
@@ -933,75 +214,11 @@
             localStorage.setItem(`pokecoleccion_cards_${safeVault}`, JSON.stringify(cards));
         }
 
-        // 4. UTILIDADES DE FORMATO Y ENLACES CARDMARKET
-        function formatEuro(val) {
-            const num = parseFloat(val) || 0;
-            return num.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        function saveExpensesToLocalStorage() {
+            const safeVault = vaultId.replace(/[^a-zA-Z0-9_-]/g, '_') || 'default';
+            localStorage.setItem(`pokecoleccion_expenses_${safeVault}`, JSON.stringify(expenses));
         }
-
-        function buildCardmarketUrl(card) {
-            if (card.cmUrl && card.cmUrl.trim().startsWith('http')) {
-                return card.cmUrl.trim();
-            }
-            const query = [card.name, card.set, card.number].filter(Boolean).join(' ').trim();
-            return `https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=${encodeURIComponent(query)}`;
-        }
-
-        function buildAsianMarketUrl(card) {
-            const lang = card.language || 'ESP';
-            const cleanQuery = [card.name, card.number].filter(Boolean).join(' ').trim();
-            if (lang === 'JPN') {
-                return {
-                    label: 'PriceCharting',
-                    url: `https://www.pricecharting.com/search-products?q=${encodeURIComponent('Pokemon Japanese ' + cleanQuery)}&type=prices`
-                };
-            }
-            if (lang === 'CHN') {
-                return {
-                    label: 'PokeInvest CHN',
-                    url: `https://pokeinvest.io/chinese`
-                };
-            }
-            return null;
-        }
-
-        window.updateLiveCardmarketLink = () => {
-            const name = document.getElementById('card-name')?.value.trim() || '';
-            const set = document.getElementById('card-set')?.value.trim() || '';
-            const number = document.getElementById('card-number')?.value.trim() || '';
-            const linkEl = document.getElementById('live-cm-link');
-            if (!linkEl) return;
-            const query = [name, set, number].filter(Boolean).join(' ').trim();
-            linkEl.href = query
-                ? `https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=${encodeURIComponent(query)}`
-                : 'https://www.cardmarket.com/es/Pokemon';
-        };
-
-        // 5. MENÚ DESPLEGABLE CENTRAL Y CAMBIO DE VISTA
-        window.toggleViewDropdown = () => {
-            const menu = document.getElementById('view-dropdown-menu');
-            const chevron = document.getElementById('dropdown-chevron');
-            if (!menu) return;
-            const isHidden = menu.classList.contains('hidden');
-            if (isHidden) {
-                menu.classList.remove('hidden');
-                chevron?.classList.add('rotate-180');
-            } else {
-                menu.classList.add('hidden');
-                chevron?.classList.remove('rotate-180');
-            }
-        };
-
-        document.addEventListener('click', (e) => {
-            const wrapper = document.getElementById('view-dropdown-wrapper');
-            const menu = document.getElementById('view-dropdown-menu');
-            const chevron = document.getElementById('dropdown-chevron');
-            if (wrapper && menu && !wrapper.contains(e.target) && !menu.classList.contains('hidden')) {
-                menu.classList.add('hidden');
-                chevron?.classList.remove('rotate-180');
-            }
-        });
-
+<!-- ... existing code ... -->
         window.switchView = (view) => {
             currentView = view;
             document.getElementById('view-dropdown-menu')?.classList.add('hidden');
@@ -1010,6 +227,11 @@
             document.getElementById('stats-view-todas').classList.add('hidden');
             document.getElementById('stats-view-apertura').classList.add('hidden');
             document.getElementById('stats-view-compradas').classList.add('hidden');
+            document.getElementById('stats-view-gastos').classList.add('hidden');
+
+            const toolbarFilters = document.getElementById('cards-toolbar-filters');
+            const cardsGrid = document.getElementById('cards-grid');
+            const emptyState = document.getElementById('empty-state');
 
             const optProfit = document.getElementById('opt-sort-profit');
             const sortSelect = document.getElementById('sort-select');
@@ -1019,7 +241,7 @@
             const sectionTitle = document.getElementById('section-title');
             const sectionSubtitle = document.getElementById('section-subtitle');
 
-            ['todas', 'apertura', 'compradas'].forEach(v => {
+            ['todas', 'apertura', 'compradas', 'gastos'].forEach(v => {
                 const btn = document.getElementById(`menu-opt-${v}`);
                 if (btn) {
                     btn.classList.remove('bg-slate-800', 'text-white', 'ring-1', 'ring-amber-400/50');
@@ -1031,6 +253,24 @@
                 activeBtn.classList.add('bg-slate-800', 'text-white', 'ring-1', 'ring-amber-400/50');
                 activeBtn.classList.remove('bg-[#162033]', 'text-slate-200');
             }
+
+            if (view === 'gastos') {
+                document.getElementById('stats-view-gastos').classList.remove('hidden');
+                toolbarFilters?.classList.add('hidden');
+                cardsGrid?.classList.add('hidden');
+                emptyState?.classList.add('hidden');
+                iconEl.className = 'w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center text-xs shrink-0';
+                iconEl.innerHTML = '<i class="fa-solid fa-wallet"></i>';
+                labelEl.textContent = 'Gastos';
+                sectionTitle.textContent = 'Control de Gastos';
+                sectionSubtitle.textContent = 'Suma automática de tus cartas compradas más los gastos que añadas manualmente.';
+                updateAllStatsAndCounts();
+                renderExpenses();
+                return;
+            }
+
+            toolbarFilters?.classList.remove('hidden');
+            cardsGrid?.classList.remove('hidden');
 
             if (view === 'todas') {
                 document.getElementById('stats-view-todas').classList.remove('hidden');
@@ -1063,25 +303,23 @@
             updateAllStatsAndCounts();
             renderCards();
         };
-
-        // 6. CÁLCULO DE ESTADÍSTICAS POR SECCIÓN
-        function updateAllStatsAndCounts() {
-            const aperturaCards = cards.filter(c => c.mode === 'apertura');
-            const compradasCards = cards.filter(c => c.mode === 'compradas');
-
-            const getQty = (c) => Math.max(1, parseInt(c.quantity, 10) || 1);
-            const totalUnitsAll = cards.reduce((acc, c) => acc + getQty(c), 0);
-            const totalUnitsApertura = aperturaCards.reduce((acc, c) => acc + getQty(c), 0);
-            const totalUnitsCompradas = compradasCards.reduce((acc, c) => acc + getQty(c), 0);
-
+<!-- ... existing code ... -->
             document.getElementById('menu-count-todas').textContent = totalUnitsAll;
             document.getElementById('menu-count-apertura').textContent = totalUnitsApertura;
             document.getElementById('menu-count-compradas').textContent = totalUnitsCompradas;
 
+            const totalInvested = compradasCards.reduce((acc, c) => acc + ((parseFloat(c.purchasePrice) || 0) * getQty(c)), 0);
+            const totalExtras = expenses.reduce((acc, exp) => acc + (parseFloat(exp.amount) || 0), 0);
+            const totalSpentGeneral = totalInvested + totalExtras;
+
+            const menuCountGastos = document.getElementById('menu-count-gastos');
+            if (menuCountGastos) menuCountGastos.textContent = formatEuro(totalSpentGeneral);
+
             const currentBadge = document.getElementById('dropdown-current-badge');
             if (currentView === 'todas') currentBadge.textContent = totalUnitsAll;
             else if (currentView === 'apertura') currentBadge.textContent = totalUnitsApertura;
-            else currentBadge.textContent = totalUnitsCompradas;
+            else if (currentView === 'compradas') currentBadge.textContent = totalUnitsCompradas;
+            else currentBadge.textContent = formatEuro(totalSpentGeneral);
 
             const totalMarketAll = cards.reduce((acc, c) => acc + ((parseFloat(c.marketPrice) || 0) * getQty(c)), 0);
             document.getElementById('todas-total-market').textContent = formatEuro(totalMarketAll);
@@ -1091,7 +329,6 @@
             document.getElementById('apertura-total-market').textContent = formatEuro(totalMarketApertura);
             document.getElementById('apertura-total-count').textContent = `${totalUnitsApertura} ${totalUnitsApertura === 1 ? 'carta de sobre' : 'cartas de sobres'}`;
 
-            const totalInvested = compradasCards.reduce((acc, c) => acc + ((parseFloat(c.purchasePrice) || 0) * getQty(c)), 0);
             const totalMarketCompradas = compradasCards.reduce((acc, c) => acc + ((parseFloat(c.marketPrice) || 0) * getQty(c)), 0);
             const totalProfit = totalMarketCompradas - totalInvested;
             const profitPct = totalInvested > 0 ? (totalProfit / totalInvested) * 100 : 0;
@@ -1100,281 +337,25 @@
             document.getElementById('compradas-total-count').textContent = `${totalUnitsCompradas} ${totalUnitsCompradas === 1 ? 'carta comprada' : 'cartas compradas'}`;
             document.getElementById('compradas-total-market').textContent = formatEuro(totalMarketCompradas);
 
+            // Actualizar panel de Gastos
+            const gastosGeneralEl = document.getElementById('gastos-total-general');
+            const gastosCardsEl = document.getElementById('gastos-total-cards');
+            const gastosCardsCountEl = document.getElementById('gastos-cards-count');
+            const gastosExtrasEl = document.getElementById('gastos-total-extras');
+            const gastosExtrasCountEl = document.getElementById('gastos-extras-count');
+            if (gastosGeneralEl) gastosGeneralEl.textContent = formatEuro(totalSpentGeneral);
+            if (gastosCardsEl) gastosCardsEl.textContent = formatEuro(totalInvested);
+            if (gastosCardsCountEl) gastosCardsCountEl.textContent = `${totalUnitsCompradas} ${totalUnitsCompradas === 1 ? 'carta comprada (automático)' : 'cartas compradas (automático)'}`;
+            if (gastosExtrasEl) gastosExtrasEl.textContent = formatEuro(totalExtras);
+            if (gastosExtrasCountEl) gastosExtrasCountEl.textContent = `${expenses.length} ${expenses.length === 1 ? 'gasto añadido manualmente' : 'gastos añadidos manualmente'}`;
+
             const profitEl = document.getElementById('compradas-total-profit');
-            const pctEl = document.getElementById('compradas-profit-pct');
-            const sign = totalProfit >= 0 ? '+' : '';
-            profitEl.textContent = `${sign}${formatEuro(totalProfit)}`;
-            pctEl.textContent = `${sign}${profitPct.toFixed(1)}%`;
-
-            if (totalProfit >= 0) {
-                profitEl.className = 'text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight';
-                pctEl.className = 'px-2 py-0.5 rounded-md text-xs font-extrabold bg-emerald-500/15 text-emerald-400';
-            } else {
-                profitEl.className = 'text-2xl sm:text-3xl font-extrabold text-rose-400 tracking-tight';
-                pctEl.className = 'px-2 py-0.5 rounded-md text-xs font-extrabold bg-rose-500/15 text-rose-400';
-            }
-
-            updateExpansionDropdown();
-        }
-
-        // 6B. ACTUALIZAR DESPLEGABLE DE EXPANSIONES Y AUTOCOMPLETADO DEL FORMULARIO
-        function updateExpansionDropdown() {
-            const select = document.getElementById('expansion-filter');
-            const datalist = document.getElementById('existing-expansions-list');
-            const getQty = (c) => Math.max(1, parseInt(c.quantity, 10) || 1);
-
-            if (datalist) {
-                const allSets = [...new Set(cards.map(c => (c.set || '').trim()).filter(Boolean))]
-                    .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-                datalist.innerHTML = allSets.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
-            }
-
-            if (!select) return;
-            const previousVal = select.value;
-
-            const viewCards = cards.filter(c => {
-                if (currentView === 'apertura') return c.mode === 'apertura';
-                if (currentView === 'compradas') return c.mode === 'compradas';
-                return true;
-            });
-
-            const expansionMap = new Map();
-            let noSetCount = 0;
-
-            viewCards.forEach(c => {
-                const setName = (c.set || '').trim();
-                const qty = getQty(c);
-                if (!setName) {
-                    noSetCount += qty;
-                } else {
-                    expansionMap.set(setName, (expansionMap.get(setName) || 0) + qty);
-                }
-            });
-
-            const totalUnits = viewCards.reduce((acc, c) => acc + getQty(c), 0);
-            const sortedExpansions = Array.from(expansionMap.entries())
-                .sort((a, b) => a[0].localeCompare(b[0], 'es', { sensitivity: 'base' }));
-
-            let optionsHtml = `<option value="all">Todas las expansiones (${totalUnits})</option>`;
-            sortedExpansions.forEach(([setName, count]) => {
-                optionsHtml += `<option value="${escapeHtml(setName)}">${escapeHtml(setName)} (${count})</option>`;
-            });
-            if (noSetCount > 0) {
-                optionsHtml += `<option value="__none__">Sin expansión (${noSetCount})</option>`;
-            }
-
-            select.innerHTML = optionsHtml;
-
-            const stillExists = Array.from(select.options).some(opt => opt.value === previousVal);
-            select.value = stillExists ? previousVal : 'all';
-        }
-
+<!-- ... existing code ... -->
         // 7. RENDERIZADO DEL GRID DE CARTAS
         window.renderCards = () => {
+            if (currentView === 'gastos') return;
             const grid = document.getElementById('cards-grid');
-            const emptyState = document.getElementById('empty-state');
-            const searchQuery = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
-            const selectedExpansion = document.getElementById('expansion-filter')?.value || 'all';
-            const selectedLanguage = document.getElementById('language-filter')?.value || 'all';
-            const sortBy = document.getElementById('sort-select')?.value || 'newest';
-            const getQty = (c) => Math.max(1, parseInt(c.quantity, 10) || 1);
-
-            // Filtrar según vista, idioma, expansión y búsqueda
-            let filtered = cards.filter(c => {
-                if (currentView === 'apertura' && c.mode !== 'apertura') return false;
-                if (currentView === 'compradas' && c.mode !== 'compradas') return false;
-
-                const cardLang = c.language || 'ESP';
-                if (selectedLanguage !== 'all' && cardLang !== selectedLanguage) return false;
-
-                const cardSet = (c.set || '').trim();
-                if (selectedExpansion === '__none__') {
-                    if (cardSet !== '') return false;
-                } else if (selectedExpansion !== 'all') {
-                    if (cardSet !== selectedExpansion) return false;
-                }
-
-                if (searchQuery) {
-                    const haystack = `${c.name || ''} ${c.set || ''} ${c.number || ''} ${cardLang}`.toLowerCase();
-                    if (!haystack.includes(searchQuery)) return false;
-                }
-                return true;
-            });
-
-            const sectionSubtitle = document.getElementById('section-subtitle');
-            if (sectionSubtitle) {
-                if (selectedExpansion !== 'all') {
-                    const expLabel = selectedExpansion === '__none__' ? 'Sin expansión' : selectedExpansion;
-                    const expUnits = filtered.reduce((acc, c) => acc + getQty(c), 0);
-                    const expMarket = filtered.reduce((acc, c) => acc + ((parseFloat(c.marketPrice) || 0) * getQty(c)), 0);
-                    sectionSubtitle.innerHTML = `Expansión <span class="text-amber-300 font-semibold">${escapeHtml(expLabel)}</span>: <strong class="text-white">${expUnits}</strong> ${expUnits === 1 ? 'carta' : 'cartas'} · Valor: <strong class="text-amber-400">${formatEuro(expMarket)}</strong>`;
-                } else if (currentView === 'apertura') {
-                    sectionSubtitle.textContent = 'Cartas obtenidas abriendo sobres y su valor de mercado.';
-                } else if (currentView === 'compradas') {
-                    sectionSubtitle.textContent = 'Comparativa entre precio de compra, valor de mercado y beneficio.';
-                } else {
-                    sectionSubtitle.textContent = 'Mostrando todas tus cartas conseguidas en sobres y compradas.';
-                }
-            }
-
-            filtered.sort((a, b) => {
-                const qtyA = Math.max(1, parseInt(a.quantity, 10) || 1);
-                const qtyB = Math.max(1, parseInt(b.quantity, 10) || 1);
-                if (sortBy === 'newest') return (b.createdAt || 0) - (a.createdAt || 0);
-                if (sortBy === 'market-desc') return ((parseFloat(b.marketPrice) || 0) * qtyB) - ((parseFloat(a.marketPrice) || 0) * qtyA);
-                if (sortBy === 'market-asc') return ((parseFloat(a.marketPrice) || 0) * qtyA) - ((parseFloat(b.marketPrice) || 0) * qtyB);
-                if (sortBy === 'profit-desc') {
-                    const profA = ((parseFloat(a.marketPrice) || 0) - (parseFloat(a.purchasePrice) || 0)) * qtyA;
-                    const profB = ((parseFloat(b.marketPrice) || 0) - (parseFloat(b.purchasePrice) || 0)) * qtyB;
-                    return profB - profA;
-                }
-                if (sortBy === 'name-asc') return (a.name || '').localeCompare(b.name || '');
-                return 0;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                const emptyTitle = document.getElementById('empty-title');
-                const emptyDesc = document.getElementById('empty-desc');
-                if (searchQuery) {
-                    emptyTitle.textContent = 'Sin resultados';
-                    emptyDesc.textContent = 'No se encontraron cartas que coincidan con tu búsqueda.';
-                } else if (currentView === 'apertura') {
-                    emptyTitle.textContent = 'Sin cartas de apertura';
-                    emptyDesc.textContent = 'Añade aquí las cartas que te hayan tocado abriendo sobres.';
-                } else if (currentView === 'compradas') {
-                    emptyTitle.textContent = 'Sin cartas compradas';
-                    emptyDesc.textContent = 'Añade las cartas que hayas comprado para controlar tu beneficio.';
-                } else {
-                    emptyTitle.textContent = 'No hay cartas todavía';
-                    emptyDesc.textContent = 'Pulsa el botón para añadir tu primera carta Pokémon con su foto y enlace de Cardmarket.';
-                }
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            grid.innerHTML = filtered.map(card => {
-                const isComprada = card.mode === 'compradas';
-                const langCode = card.language || 'ESP';
-                const langInfo = LANGUAGE_META[langCode] || LANGUAGE_META.ESP;
-                const qty = Math.max(1, parseInt(card.quantity, 10) || 1);
-                const unitMarket = parseFloat(card.marketPrice) || 0;
-                const unitPurchase = parseFloat(card.purchasePrice) || 0;
-                const totalMarket = unitMarket * qty;
-                const totalPurchase = unitPurchase * qty;
-                const profit = totalMarket - totalPurchase;
-                const profitPct = totalPurchase > 0 ? ((profit / totalPurchase) * 100).toFixed(1) : '0.0';
-                const cmLink = buildCardmarketUrl(card);
-                const asianMarket = buildAsianMarketUrl(card);
-                const imgSrc = card.imageUrl || 'https://placehold.co/300x420/1e293b/94a3b8?text=Pokemon+TCG';
-
-                const badgeHtml = isComprada
-                    ? `<span class="px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/25 text-blue-200 border border-blue-500/35 backdrop-blur-md"><i class="fa-solid fa-bag-shopping mr-0.5 sm:mr-1"></i>Comprada</span>`
-                    : `<span class="px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/25 text-amber-200 border border-amber-500/35 backdrop-blur-md"><i class="fa-solid fa-wand-magic-sparkles mr-0.5 sm:mr-1"></i>Apertura</span>`;
-
-                const langBadgeHtml = `<span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold border backdrop-blur-md ${langInfo.badgeClass}">${langInfo.flag} ${langInfo.label}</span>`;
-
-                const qtyControlHtml = `
-                    <div class="inline-flex items-center rounded-md bg-slate-950/90 border border-amber-400/50 shadow-md backdrop-blur-md overflow-hidden">
-                        <button type="button" onclick="changeCardQuantity('${card.id}', -1)" title="Quitar 1 copia" class="px-1.5 py-0.5 text-[10px] sm:text-xs font-extrabold text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">-</button>
-                        <span class="px-1.5 py-0.5 text-[10px] sm:text-xs font-extrabold text-amber-300">x${qty}</span>
-                        <button type="button" onclick="changeCardQuantity('${card.id}', 1)" title="Añadir 1 copia" class="px-1.5 py-0.5 text-[10px] sm:text-xs font-extrabold text-slate-300 hover:bg-slate-800 hover:text-amber-300 transition-colors">+</button>
-                    </div>
-                `;
-
-                const pricingHtml = isComprada
-                    ? `
-                        <div class="grid grid-cols-2 gap-1.5 sm:gap-2 pt-2 sm:pt-2.5 border-t border-slate-800/80 text-[11px] sm:text-xs">
-                            <div class="bg-slate-950/60 p-1.5 sm:p-2 rounded-lg sm:rounded-xl border border-slate-800/80 min-w-0">
-                                <span class="block text-[9px] sm:text-[10px] text-slate-400">${qty > 1 ? `Compra (x${qty})` : 'Compra'}</span>
-                                <span class="font-bold text-slate-200 truncate block">${formatEuro(totalPurchase)}</span>
-                            </div>
-                            <div class="bg-slate-950/60 p-1.5 sm:p-2 rounded-lg sm:rounded-xl border border-slate-800/80 min-w-0">
-                                <span class="block text-[9px] sm:text-[10px] text-slate-400">${qty > 1 ? `Mercado (x${qty})` : 'Mercado'}</span>
-                                <span class="font-extrabold text-white truncate block">${formatEuro(totalMarket)}</span>
-                            </div>
-                        </div>
-                        <div class="mt-1.5 sm:mt-2 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl flex items-center justify-between gap-1 text-[10px] sm:text-xs font-bold ${profit >= 0 ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25' : 'bg-rose-500/15 text-rose-400 border border-rose-500/25'}">
-                            <span class="hidden xs:inline">Beneficio</span>
-                            <span class="truncate ml-auto xs:ml-0">${profit >= 0 ? '+' : ''}${formatEuro(profit)} (${profit >= 0 ? '+' : ''}${profitPct}%)</span>
-                        </div>
-                    `
-                    : `
-                        <div class="pt-2 sm:pt-2.5 border-t border-slate-800/80">
-                            <div class="bg-slate-950/60 p-2 sm:p-2.5 rounded-lg sm:rounded-xl border border-slate-800/80 flex items-center justify-between gap-1">
-                                <div class="min-w-0">
-                                    <span class="block text-[10px] sm:text-xs text-slate-400 font-medium">${qty > 1 ? `Total (x${qty})` : 'Mercado'}</span>
-                                    ${qty > 1 ? `<span class="block text-[9px] sm:text-[10px] text-slate-500 truncate">${formatEuro(unitMarket)} c/u</span>` : ''}
-                                </div>
-                                <span class="text-xs sm:text-base font-extrabold text-amber-400 truncate">${formatEuro(totalMarket)}</span>
-                            </div>
-                        </div>
-                    `;
-
-                const marketButtonsHtml = asianMarket
-                    ? `
-                        <div class="mt-2 sm:mt-2.5 grid grid-cols-2 gap-1.5">
-                            <a href="${cmLink}" target="_blank" rel="noopener noreferrer" class="py-1.5 sm:py-2 px-1.5 sm:px-2 rounded-lg sm:rounded-xl bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/35 text-blue-300 hover:text-white text-[10px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-colors truncate">
-                                <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-                                <span>Cardmarket</span>
-                            </a>
-                            <a href="${asianMarket.url}" target="_blank" rel="noopener noreferrer" class="py-1.5 sm:py-2 px-1.5 sm:px-2 rounded-lg sm:rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/35 text-amber-300 hover:text-white text-[10px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-colors truncate">
-                                <i class="fa-solid fa-yen-sign text-[9px]"></i>
-                                <span class="truncate">${asianMarket.label}</span>
-                            </a>
-                        </div>
-                    `
-                    : `
-                        <a href="${cmLink}" target="_blank" rel="noopener noreferrer" class="mt-2 sm:mt-2.5 w-full py-1.5 sm:py-2 px-2 sm:px-3 rounded-lg sm:rounded-xl bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/35 text-blue-300 hover:text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-colors">
-                            <i class="fa-solid fa-arrow-up-right-from-square text-[9px] sm:text-[10px]"></i>
-                            <span>Cardmarket</span>
-                        </a>
-                    `;
-
-                return `
-                    <article class="glass-card rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 flex flex-col justify-between min-w-0">
-                        <div>
-                            <!-- Imagen de la Carta -->
-                            <div class="card-img-wrapper aspect-[2.5/3.5] w-full rounded-xl sm:rounded-2xl bg-slate-950 border border-slate-800/90 mb-2 sm:mb-3 relative group">
-                                <img src="${imgSrc}" onerror="this.src='https://placehold.co/300x420/1e293b/94a3b8?text=Carta+Pokemon'" alt="${escapeHtml(card.name)}" class="w-full h-full object-contain p-1">
-                                
-                                <!-- Etiqueta Apertura / Comprada, Idioma y Control Rápido de Cantidad -->
-                                <div class="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 flex items-center gap-1 flex-wrap pr-12">
-                                    ${badgeHtml}
-                                    ${langBadgeHtml}
-                                    ${qtyControlHtml}
-                                </div>
-
-                                <!-- Botones Editar / Eliminar -->
-                                <div class="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 flex gap-1 sm:gap-1.5 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                                    <button onclick="openEditModal('${card.id}')" title="Editar carta" class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-900/90 hover:bg-blue-600 text-slate-200 hover:text-white border border-slate-700 flex items-center justify-center text-[10px] sm:text-xs shadow-lg transition-colors">
-                                        <i class="fa-solid fa-pen"></i>
-                                    </button>
-                                    <button onclick="openDeleteModal('${card.id}')" title="Eliminar carta" class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-900/90 hover:bg-red-600 text-slate-200 hover:text-white border border-slate-700 flex items-center justify-center text-[10px] sm:text-xs shadow-lg transition-colors">
-                                        <i class="fa-solid fa-trash"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Nombre y Set -->
-                            <div class="mb-2 sm:mb-2.5">
-                                <h3 class="font-bold text-white text-xs sm:text-base leading-snug line-clamp-1" title="${escapeHtml(card.name)}">${escapeHtml(card.name)}</h3>
-                                <p class="text-[10px] sm:text-xs text-slate-400 truncate mt-0.5">
-                                    ${card.set ? escapeHtml(card.set) : 'Sin expansión'}${card.number ? ` · #${escapeHtml(card.number)}` : ''}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div>
-                            ${pricingHtml}
-                            ${marketButtonsHtml}
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        };
-
+<!-- ... existing code ... -->
         function escapeHtml(str) {
             return String(str || '')
                 .replace(/&/g, '&amp;')
@@ -1384,434 +365,115 @@
                 .replace(/'/g, '&#039;');
         }
 
-        // 8. MODAL AÑADIR / EDITAR CARTA
-        window.setFormLanguage = (lang) => {
-            currentFormLanguage = lang || 'ESP';
-            document.getElementById('card-language').value = currentFormLanguage;
-            document.querySelectorAll('.lang-btn').forEach(btn => {
-                const isSelected = btn.getAttribute('data-lang') === currentFormLanguage;
-                btn.className = isSelected
-                    ? 'lang-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-amber-400 bg-amber-500/20 text-amber-300 transition-all'
-                    : 'lang-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-slate-400 hover:text-white transition-all';
-            });
-        };
+        // 7B. GESTIÓN Y RENDERIZADO DEL APARTADO DE GASTOS MANUALES
+        window.renderExpenses = () => {
+            const listEl = document.getElementById('expenses-list');
+            const badgeEl = document.getElementById('expenses-list-badge');
+            if (!listEl) return;
 
-        window.setFormMode = (mode) => {
-            currentFormMode = mode;
-            const btnApertura = document.getElementById('form-mode-apertura');
-            const btnCompradas = document.getElementById('form-mode-compradas');
-            const purchaseGroup = document.getElementById('purchase-price-group');
-            const marketGroup = document.getElementById('market-price-group');
-            const purchaseInput = document.getElementById('card-purchase-price');
+            if (badgeEl) badgeEl.textContent = expenses.length;
 
-            if (mode === 'apertura') {
-                btnApertura.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 bg-amber-500 text-slate-950 transition-all';
-                btnCompradas.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 text-slate-400 hover:text-white transition-all';
-                purchaseGroup.classList.add('hidden');
-                purchaseInput.required = false;
-                marketGroup.classList.add('sm:col-span-2');
-            } else {
-                btnCompradas.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 bg-blue-500 text-white transition-all';
-                btnApertura.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 text-slate-400 hover:text-white transition-all';
-                purchaseGroup.classList.remove('hidden');
-                purchaseInput.required = true;
-                marketGroup.classList.remove('sm:col-span-2');
-            }
-        };
-
-        window.openAddModal = (forcedMode = null) => {
-            document.getElementById('card-form').reset();
-            document.getElementById('edit-card-id').value = '';
-            document.getElementById('card-quantity').value = 1;
-            setFormLanguage('ESP');
-            document.getElementById('modal-title').innerHTML = '<i class="fa-solid fa-plus-circle text-red-500"></i><span>Añadir Nueva Carta</span>';
-            document.getElementById('preview-img').src = 'https://images.pokemontcg.io/base1/4.png';
-            document.getElementById('api-results').classList.add('hidden');
-            document.getElementById('api-results').innerHTML = '';
-
-            const defaultMode = forcedMode || (currentView === 'compradas' ? 'compradas' : 'apertura');
-            setFormMode(defaultMode);
-            updateLiveCardmarketLink();
-
-            const modal = document.getElementById('card-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        };
-
-        window.openEditModal = (id) => {
-            const card = cards.find(c => c.id === id);
-            if (!card) return;
-
-            const qtyVal = Math.max(1, parseInt(card.quantity, 10) || 1);
-            const qtySelect = document.getElementById('card-quantity');
-            if (!Array.from(qtySelect.options).some(opt => Number(opt.value) === qtyVal)) {
-                const customOpt = document.createElement('option');
-                customOpt.value = qtyVal;
-                customOpt.textContent = `${qtyVal} (x${qtyVal})`;
-                qtySelect.appendChild(customOpt);
+            if (expenses.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-6 text-slate-400 text-xs sm:text-sm bg-slate-950/40 rounded-2xl border border-dashed border-slate-700">
+                        <i class="fa-solid fa-receipt text-xl text-slate-500 mb-2 block"></i>
+                        Aún no has añadido gastos extra. Usa el formulario de arriba para registrar cajas, sobres, fundas o cualquier otro gasto.
+                    </div>
+                `;
+                return;
             }
 
-            document.getElementById('edit-card-id').value = card.id;
-            document.getElementById('modal-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-amber-400"></i><span>Editar Carta</span>';
-            document.getElementById('card-name').value = card.name || '';
-            setFormLanguage(card.language || 'ESP');
-            document.getElementById('card-set').value = card.set || '';
-            document.getElementById('card-number').value = card.number || '';
-            qtySelect.value = String(qtyVal);
-            document.getElementById('card-image-url').value = card.imageUrl || '';
-            document.getElementById('preview-img').src = card.imageUrl || 'https://placehold.co/250x350/1e293b/94a3b8?text=Carta';
-            document.getElementById('card-cm-url').value = card.cmUrl || '';
-            document.getElementById('card-purchase-price').value = card.purchasePrice ?? '';
-            document.getElementById('card-market-price').value = card.marketPrice ?? '';
-            document.getElementById('api-results').classList.add('hidden');
-
-            setFormMode(card.mode || 'apertura');
-            updateLiveCardmarketLink();
-
-            const modal = document.getElementById('card-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            const sorted = [...expenses].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            listEl.innerHTML = sorted.map(exp => {
+                const dateText = exp.date ? escapeHtml(exp.date) : 'Sin fecha';
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-950/60 border border-slate-800/90 hover:border-purple-400/40 transition-colors">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-300 flex items-center justify-center shrink-0 text-sm">
+                                <i class="fa-solid fa-receipt"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold text-white truncate">${escapeHtml(exp.name)}</div>
+                                <div class="text-[11px] text-slate-400">${dateText}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="text-sm sm:text-base font-extrabold text-amber-300">${formatEuro(exp.amount)}</span>
+                            <button type="button" onclick="deleteExpense('${exp.id}')" title="Eliminar gasto" class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-red-600/90 text-slate-400 hover:text-white border border-slate-700 flex items-center justify-center text-xs transition-colors">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         };
 
-        window.closeCardModal = () => {
-            const modal = document.getElementById('card-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
-
-        window.handleSaveCard = async (e) => {
+        window.handleAddExpense = async (e) => {
             e.preventDefault();
-            const id = document.getElementById('edit-card-id').value;
-            const name = document.getElementById('card-name').value.trim();
-            const language = document.getElementById('card-language').value || 'ESP';
-            const set = document.getElementById('card-set').value.trim();
-            const number = document.getElementById('card-number').value.trim();
-            const quantity = Math.max(1, parseInt(document.getElementById('card-quantity').value, 10) || 1);
-            const imageUrl = document.getElementById('card-image-url').value.trim();
-            const cmUrl = document.getElementById('card-cm-url').value.trim();
-            const marketPrice = parseFloat(document.getElementById('card-market-price').value) || 0;
-            const purchasePrice = currentFormMode === 'compradas'
-                ? (parseFloat(document.getElementById('card-purchase-price').value) || 0)
-                : 0;
+            const nameInput = document.getElementById('expense-name');
+            const amountInput = document.getElementById('expense-amount');
+            const dateInput = document.getElementById('expense-date');
+            const btn = document.getElementById('add-expense-btn');
+
+            const name = nameInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+            const date = dateInput.value || new Date().toISOString().slice(0, 10);
+
+            if (!name || isNaN(amount) || amount < 0) return;
 
             const payload = {
                 name,
-                language,
-                set,
-                number,
-                quantity,
-                imageUrl,
-                cmUrl,
-                mode: currentFormMode,
-                marketPrice,
-                purchasePrice,
-                updatedAt: Date.now()
+                amount,
+                date,
+                createdAt: Date.now()
             };
 
-            const btn = document.getElementById('save-card-btn');
             btn.disabled = true;
-            btn.textContent = 'Guardando...';
-
             const safeVault = vaultId.replace(/[^a-zA-Z0-9_-]/g, '_') || 'default';
 
             try {
                 if (useCloudSync && db && currentUser) {
-                    const cardsCol = collection(db, 'artifacts', appId, 'public', 'data', `vault_${safeVault}`);
-                    if (id) {
-                        await updateDoc(doc(cardsCol, id), payload);
-                        showToast('Carta actualizada en la nube', 'success');
-                    } else {
-                        await addDoc(cardsCol, { ...payload, createdAt: Date.now() });
-                        showToast('Carta añadida a tu colección', 'success');
-                    }
+                    const expensesCol = collection(db, 'artifacts', appId, 'public', 'data', `vault_${safeVault}_expenses`);
+                    await addDoc(expensesCol, payload);
+                    showToast('Gasto añadido a la nube', 'success');
                 } else {
-                    if (id) {
-                        const idx = cards.findIndex(c => c.id === id);
-                        if (idx !== -1) cards[idx] = { ...cards[idx], ...payload };
-                        showToast('Carta actualizada localmente', 'success');
-                    } else {
-                        cards.unshift({
-                            id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-                            ...payload,
-                            createdAt: Date.now()
-                        });
-                        showToast('Carta guardada localmente', 'success');
-                    }
-                    saveToLocalStorage();
+                    expenses.unshift({
+                        id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                        ...payload
+                    });
+                    saveExpensesToLocalStorage();
                     updateAllStatsAndCounts();
-                    renderCards();
+                    renderExpenses();
+                    showToast('Gasto guardado localmente', 'success');
                 }
-                closeCardModal();
+                document.getElementById('expense-form').reset();
             } catch (err) {
-                console.error("Error guardando carta:", err);
-                showToast('Error al guardar la carta', 'error');
+                console.error("Error añadiendo gasto:", err);
+                showToast('Error al guardar el gasto', 'error');
             } finally {
                 btn.disabled = false;
-                btn.textContent = 'Guardar Carta';
             }
         };
 
-        // 8B. CAMBIO RÁPIDO DE CANTIDAD (- / +) DIRECTO EN LA CARTA
-        window.changeCardQuantity = async (id, delta) => {
-            const card = cards.find(c => c.id === id);
-            if (!card) return;
-            const currentQty = Math.max(1, parseInt(card.quantity, 10) || 1);
-            const newQty = Math.max(1, currentQty + delta);
-            if (newQty === currentQty) return;
-
+        window.deleteExpense = async (id) => {
             const safeVault = vaultId.replace(/[^a-zA-Z0-9_-]/g, '_') || 'default';
             if (useCloudSync && db && currentUser) {
                 try {
-                    const cardsCol = collection(db, 'artifacts', appId, 'public', 'data', `vault_${safeVault}`);
-                    await updateDoc(doc(cardsCol, id), { quantity: newQty, updatedAt: Date.now() });
+                    const expensesCol = collection(db, 'artifacts', appId, 'public', 'data', `vault_${safeVault}_expenses`);
+                    await deleteDoc(doc(expensesCol, id));
+                    showToast('Gasto eliminado', 'success');
                 } catch (err) {
-                    console.error("Error actualizando cantidad:", err);
-                    showToast('Error al actualizar cantidad en la nube', 'error');
+                    console.error("Error eliminando gasto:", err);
+                    showToast('Error al eliminar el gasto', 'error');
                 }
             } else {
-                card.quantity = newQty;
-                card.updatedAt = Date.now();
-                saveToLocalStorage();
+                expenses = expenses.filter(exp => exp.id !== id);
+                saveExpensesToLocalStorage();
                 updateAllStatsAndCounts();
-                renderCards();
+                renderExpenses();
+                showToast('Gasto eliminado', 'success');
             }
         };
 
-        // 9. ELIMINAR CARTA
-        window.openDeleteModal = (id) => {
-            const card = cards.find(c => c.id === id);
-            if (!card) return;
-            cardToDeleteId = id;
-            document.getElementById('delete-card-name').textContent = `Vas a eliminar "${card.name}". Esta acción no se puede deshacer.`;
-            const modal = document.getElementById('delete-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        };
-
-        window.closeDeleteModal = () => {
-            cardToDeleteId = null;
-            const modal = document.getElementById('delete-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
-
-        document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
-            if (!cardToDeleteId) return;
-            const targetId = cardToDeleteId;
-            closeDeleteModal();
-
-            const safeVault = vaultId.replace(/[^a-zA-Z0-9_-]/g, '_') || 'default';
-            if (useCloudSync && db && currentUser) {
-                try {
-                    const cardsCol = collection(db, 'artifacts', appId, 'public', 'data', `vault_${safeVault}`);
-                    await deleteDoc(doc(cardsCol, targetId));
-                    showToast('Carta eliminada', 'success');
-                } catch (err) {
-                    console.error(err);
-                }
-            } else {
-                cards = cards.filter(c => c.id !== targetId);
-                saveToLocalStorage();
-                updateAllStatsAndCounts();
-                renderCards();
-                showToast('Carta eliminada', 'success');
-            }
-        });
-
-        // 10. BUSCADOR API POKÉMON TCG PARA AUTOCOMPLETAR FOTOS
-        window.searchPokemonApi = async () => {
-            const query = document.getElementById('api-search-query').value.trim();
-            if (!query) return;
-
-            const btn = document.getElementById('api-search-btn');
-            const resultsBox = document.getElementById('api-results');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-            resultsBox.classList.remove('hidden');
-            resultsBox.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-3">Buscando cartas oficiales...</div>';
-
-            try {
-                const res = await fetch(`https://api.pokemontcg.io/v2/cards?q=name:"${encodeURIComponent(query)}*"&pageSize=12`);
-                const data = await res.json();
-                const list = data.data || [];
-
-                if (list.length === 0) {
-                    resultsBox.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-3">No se encontraron cartas con ese nombre.</div>';
-                } else {
-                    resultsBox.innerHTML = list.map(item => {
-                        const imgSmall = item.images?.small || '';
-                        const imgLarge = item.images?.large || imgSmall;
-                        const setName = item.set?.name || '';
-                        const num = item.number && item.set?.printedTotal ? `${item.number}/${item.set.printedTotal}` : (item.number || '');
-                        const cmUrl = item.cardmarket?.url || '';
-
-                        return `
-                            <button type="button"
-                                onclick='selectApiCard(${JSON.stringify({
-                                    name: item.name,
-                                    set: setName,
-                                    number: num,
-                                    image: imgLarge,
-                                    cmUrl: cmUrl
-                                }).replace(/'/g, "&#39;")})'
-                                class="group relative rounded-lg overflow-hidden bg-slate-900 border border-slate-700 hover:border-amber-400 transition-all p-1 text-left">
-                                <img src="${imgSmall}" alt="${escapeHtml(item.name)}" class="w-full aspect-[2.5/3.5] object-contain rounded">
-                                <div class="text-[10px] font-semibold text-white truncate mt-1">${escapeHtml(item.name)}</div>
-                                <div class="text-[9px] text-slate-400 truncate">${escapeHtml(setName)}</div>
-                            </button>
-                        `;
-                    }).join('');
-                }
-            } catch (err) {
-                resultsBox.innerHTML = '<div class="col-span-full text-center text-xs text-rose-400 py-3">Error conectando con la API de Pokémon TCG.</div>';
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-search"></i> Buscar';
-            }
-        };
-
-        window.selectApiCard = (data) => {
-            document.getElementById('card-name').value = data.name || '';
-            document.getElementById('card-set').value = data.set || '';
-            document.getElementById('card-number').value = data.number || '';
-            if (data.image) {
-                document.getElementById('card-image-url').value = data.image;
-                document.getElementById('preview-img').src = data.image;
-            }
-            if (data.cmUrl) {
-                document.getElementById('card-cm-url').value = data.cmUrl;
-            }
-            updateLiveCardmarketLink();
-            document.getElementById('api-results').classList.add('hidden');
-            showToast('Datos e imagen cargados', 'success');
-        };
-
-        window.handleLocalImageUpload = (event) => {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const img = new Image();
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    const maxDim = 600;
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > maxDim || h > maxDim) {
-                        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-                        else { w = Math.round((w * maxDim) / h); h = maxDim; }
-                    }
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    const compressed = canvas.toDataURL('image/jpeg', 0.8);
-                    document.getElementById('card-image-url').value = compressed;
-                    document.getElementById('preview-img').src = compressed;
-                    showToast('Foto cargada correctamente', 'success');
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        };
-
-        // 11. MODALES PWA, SINCRONIZACIÓN Y BACKUP JSON
-        window.openPwaModal = () => {
-            const modal = document.getElementById('pwa-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        };
-
-        window.openSyncModal = () => {
-            document.getElementById('vault-code-input').value = vaultId;
-            const modal = document.getElementById('sync-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        };
-
-        window.copyVaultCode = () => {
-            const input = document.getElementById('vault-code-input');
-            input.select();
-            document.execCommand('copy');
-            showToast('Código de bóveda copiado', 'success');
-        };
-
-        window.linkVaultCode = () => {
-            const newCode = document.getElementById('vault-code-input').value.trim();
-            if (!newCode) return;
-            vaultId = newCode;
-            localStorage.setItem('pokecoleccion_vault_id', vaultId);
-            if (useCloudSync && db && currentUser) {
-                subscribeToVault(vaultId);
-            } else {
-                loadFromLocalStorage();
-            }
-            document.getElementById('sync-modal').classList.replace('flex', 'hidden');
-            showToast(`Vinculado a bóveda: ${vaultId}`, 'success');
-        };
-
-        window.exportJsonBackup = () => {
-            const dataStr = JSON.stringify(cards, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `pokecoleccion-${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            showToast('Copia de seguridad descargada', 'success');
-        };
-
-        window.importJsonBackup = (event) => {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async (e) => {
-                try {
-                    const imported = JSON.parse(e.target.result);
-                    if (!Array.isArray(imported)) throw new Error('Formato inválido');
-                    const safeVault = vaultId.replace(/[^a-zA-Z0-9_-]/g, '_') || 'default';
-
-                    if (useCloudSync && db && currentUser) {
-                        const cardsCol = collection(db, 'artifacts', appId, 'public', 'data', `vault_${safeVault}`);
-                        for (const item of imported) {
-                            const { id, ...rest } = item;
-                            await addDoc(cardsCol, { ...rest, createdAt: rest.createdAt || Date.now() });
-                        }
-                    } else {
-                        cards = [...imported, ...cards];
-                        saveToLocalStorage();
-                        updateAllStatsAndCounts();
-                        renderCards();
-                    }
-                    showToast(`Se importaron ${imported.length} cartas`, 'success');
-                } catch (err) {
-                    showToast('El archivo JSON no es válido', 'error');
-                }
-            };
-            reader.readAsText(file);
-        };
-
-        // 12. TOAST DE NOTIFICACIONES
-        let toastTimeout = null;
-        function showToast(message, type = 'success') {
-            const toast = document.getElementById('toast');
-            const icon = document.getElementById('toast-icon');
-            const msg = document.getElementById('toast-msg');
-
-            msg.textContent = message;
-            icon.className = type === 'error'
-                ? 'fa-solid fa-circle-exclamation text-rose-400'
-                : 'fa-solid fa-check-circle text-emerald-400';
-
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            if (toastTimeout) clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
-        }
-
-        // Arrancar aplicación
-        initStorage();
-    </script>
-</body>
-</html>
+        // 8. MODAL AÑADIR / EDITAR CARTA
+<!-- ... existing code ... -->
